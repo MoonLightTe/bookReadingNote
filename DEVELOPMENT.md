@@ -55,6 +55,7 @@ bookReadingNote/
 │   ├── learnhub-engine/                # 🔍 LearnHub 核心引擎轻量造轮子实战（原子切片、向量与 RRF 检索、Diff 写入确认）
 │   ├── webgl-fps-engine/               # 🎮 Web 3D 游戏引擎开发实战（5大阶段分章打卡，解耦并发 DAG）
 │   ├── presenter-drills/               # 🎙️ 表达与讲书人刻意练习任务库 (MVP打卡卡片)
+│   ├── qa-expression-drills/           # ✍️ 问答表达与公开写作内化刻意练习任务库 (一鱼三吃 MVP + 6节点DAG)
 │   ├── video-security-lab/             # 🛡️ 视频加密与防盗录攻防实战任务库（三阶红蓝对抗天梯）
 │   └── zhihu-profiler/                 # 🔍 知乎答主客观分析与认知训练工作区（双盲流水线、前端导出与清洗切片）
 ├── archive/                            # 🗄️ 归档留痕库

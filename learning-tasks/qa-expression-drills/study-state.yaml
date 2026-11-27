@@ -1,0 +1,73 @@
+topic: "问答表达与公开写作内化刻意练习 (qa-expression-drills)"
+final_goal: "通过一鱼三吃流水线（思考卡片→短回答→60秒口述）与四阶段物理约束，将问答方法论内化为职场口语、公开写作与个人思考的稳定肌肉记忆"
+daily_budget_min: 30
+explicit_cut_list:
+  - "未跑通 7 天最小实验前，直接花大量时间搭建复杂的个人百科全书式零件库"
+  - "不填《答题前置协议》直接对着空白文档硬写千字长文"
+  - "三线割裂并行（每天分别找不同主题练口语、写文章、整理读书笔记）"
+nodes:
+  - id: "Q1"
+    title: "【一鱼三吃 MVP】单点穿透微闭环（第 1 轮）"
+    stage: "fundamentals"
+    prereqs: []
+    status: "ready"
+    difficulty: "low"
+    observable_output: "从 3 个预置微题目中任选 1 个，在 30 分钟内完成：1) 3行思考卡片；2) 300~500字短回答草稿；3) 60秒结论先行口语录音与自检"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "Q2"
+    title: "【7 天最小实验】完成 3 轮微输出并定位卡点"
+    stage: "fundamentals"
+    prereqs: ["Q1"]
+    status: "locked"
+    difficulty: "medium"
+    observable_output: "7天内累计跑完 3 轮一鱼三吃微闭环，记录每轮耗时与卡壳环节（找观点/写结构/开口讲），验证 30 分钟节奏可持续性"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "Q3"
+    title: "【即兴口语肌肉】PREP 骨架与 15 字结论先行"
+    stage: "building_blocks"
+    prereqs: ["Q2"]
+    status: "locked"
+    difficulty: "medium"
+    observable_output: "连续 3 天完成 1 分钟录音复盘法（真实或模拟追问），第一句结论不超过 15 字，回放统计口头禅（然后/就是/其实）显著下降"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "Q4"
+    title: "【选题过滤器】建立 10 题高缺口选题池"
+    stage: "building_blocks"
+    prereqs: ["Q2"]
+    status: "locked"
+    difficulty: "medium"
+    observable_output: "践行只看不答专挑毛病，完成 4 列选题表（问题标题|关注回答比|高赞时间|现有回答缺口）共 10 题，每题能用 1 句话点破盲区"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "Q5"
+    title: "【答题前置协议】交付 3 篇结构化公开回答"
+    stage: "building_blocks"
+    prereqs: ["Q2", "Q4"]
+    status: "locked"
+    difficulty: "high"
+    observable_output: "严格先填 5 项《答题前置协议》并过 30 秒发布自检，完成 3 篇 800~1500 字回答，单篇从审题到成稿控制在 1.5 小时以内"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "Q6"
+    title: "【数据复盘与零件库】单变量修复与模块沉淀"
+    stage: "real_application"
+    prereqs: ["Q3", "Q5"]
+    status: "locked"
+    difficulty: "high"
+    observable_output: "记录 3~5 篇回答的展现/阅读/赞同/收藏四项数据，按诊断矩阵执行 1 次单变量专项修复，并将有效框架与案例抽回素材零件库"
+    weak_points: []
+    review_stage: 0
+    next_review: null
