@@ -1,0 +1,61 @@
+project: "zhihu-profiler"
+handbook: "../../topics/character-profiling-handbook.md"
+updated: "2026-11-27"
+mode: "边读边练 + 读后复盘校准"
+
+stages:
+  - id: "stage-1-dehydration"
+    title: "阶段一：文本解剖期（实战前置门禁）"
+    weeks: "1-3"
+    status: "in_progress"
+    book:
+      title: "学会提问"
+      depth: "精读核心章：论证三要素、隐藏假设、常见谬误、证据类型"
+      completed: false
+    drills:
+      target_cards: 9
+      completed_cards: 0
+      retrospective_calibrated: false # 读完《学会提问》后是否已回头复盘旧卡片
+    gate_criteria: "看到极度煽动情绪的回答时，3分钟内写出中性摘要和证据缺口"
+
+  - id: "stage-2-pattern-motivation"
+    title: "阶段二：模式与动机识别期"
+    weeks: "4-6"
+    status: "locked"
+    depends_on: ["stage-1-dehydration"]
+    book:
+      title: "影响力 / 魔鬼经济学"
+      depth: "工具书选读：激励结构、权威/稀缺/社会认同触发器"
+      completed: false
+    drills:
+      targets: ["喜欢的答主", "反感的答主", "无感的答主"]
+      completed_profiles: 0
+      retrospective_calibrated: false # 读完激励章节后是否已修正旧激励链路图
+
+  - id: "stage-3-blind-calibration"
+    title: "阶段三：深度防偏与人机对账期"
+    weeks: "7-9"
+    status: "locked"
+    depends_on: ["stage-2-pattern-motivation"]
+    books:
+      - title: "思考，快与慢"
+        depth: "选读第2-3部分：启发式与偏见（确认偏误、光环效应、可得性启发）"
+        completed: false
+      - title: "这才是心理学"
+        depth: "选读核心章：个案证言 vs 统计证据、相关 vs 因果"
+        completed: false
+    drills:
+      target_full_reports: 2
+      completed_reports: 0
+      retrospective_calibrated: false # 读完后是否已审计自己的 human_blind_note.md 偏见
+
+  - id: "stage-4-real-world-transfer"
+    title: "阶段四：现实迁移与动态修正期"
+    weeks: "10-12"
+    status: "locked"
+    depends_on: ["stage-3-blind-calibration"]
+    drills:
+      target_interview_notes: 3
+      completed_interview_notes: 0
+      prediction_log_started: false
+      personal_sop_created: false
