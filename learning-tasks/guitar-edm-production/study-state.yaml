@@ -1,0 +1,109 @@
+topic: "木吉他 + FL Studio 跨平台编曲实战（民谣 → EDM → Folk-House）"
+final_goal: "独立完成并导出 1 首 124 BPM 民谣主歌 + EDM 副歌（Folk-House）完整融合编曲成品（含实录木吉他、电子鼓组、合成器与商业参考级混音）"
+daily_budget_min: 15
+guitar_budget_min: 30
+explicit_cut_list:
+  - "不学五线谱与复杂爵士和声理论（只用简谱/级数与常见流行四和弦走向）"
+  - "不学专业母带工程师级的复杂多段压缩与硬件外设调音"
+  - "前 11 个月不做从零作词作曲（全部基于现成好听曲目做翻编 Cover/Remix，剥离作曲变量）"
+  - "不购买昂贵付费商业音源（全流程仅依赖 FL Studio Producer Edition + 免费跨平台 VST3 插件）"
+  - "不使用 macOS 独占 DAW（GarageBand / Logic Pro）与 AU 格式插件，确保公司 Mac 与家里 Win 100% 互通"
+nodes:
+  - id: "N1"
+    title: "木吉他基础持琴、调音与开放和弦闭环"
+    stage: "fundamentals"
+    prereqs: []
+    status: "ready"
+    difficulty: "low"
+    observable_output: "用调音器校准标准音后，在 75 BPM 节拍器下无明显断拍连续切换 Em-Am-C-G-D，并完成下/下上/上下上民谣扫弦"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "N2"
+    title: "Mac+Win 双端 FL Studio 工程同步与 MIDI 基础"
+    stage: "fundamentals"
+    prereqs: []
+    status: "ready"
+    difficulty: "low"
+    observable_output: "双端统一安装 FL Studio Producer Edition + 免费 VST3 原声三件套（LABS/Ample Bass/MT Power DrumKit）；在 Mac 端画出 4 小节 G-Em-C-D 钢琴与 4/4 鼓组，导出 Zipped loop package (.zip) 在家里 Win 端无报错打开"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "N3"
+    title: "零成本木吉他实录与时间轴对齐闭环"
+    stage: "fundamentals"
+    prereqs: ["N1", "N2"]
+    status: "locked"
+    difficulty: "medium"
+    observable_output: "戴耳机听节拍器，用手机在 12 品至音孔斜上方 25cm 处录制 30 秒木吉他干声，拖入 Win 端 FL Studio 对齐网格并叠加根音 Bass，导出 30 秒含实录吉他的完整小样"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "N4"
+    title: "进阶木吉他动态控制、横按与切音技巧"
+    stage: "building_blocks"
+    prereqs: ["N1"]
+    status: "locked"
+    difficulty: "high"
+    observable_output: "熟练弹奏基础分解和弦（53231323）、强弱动态控制（主歌轻拨/副歌重扫）、攻克 F/Bm 和弦（含简化 F 与变调夹协同），并掌握带 Palm Mute 闷音的 16 分音符切音扫弦"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "N5"
+    title: "纯民谣完整翻编与原声混音三件套"
+    stage: "building_blocks"
+    prereqs: ["N3", "N4"]
+    status: "locked"
+    difficulty: "medium"
+    observable_output: "完成 1 首 2–3 分钟现成曲目的纯民谣翻编（含前奏-主歌-预副歌-副歌-尾奏），完成 MIDI 力度人性化、Synthesizer V 人声导入，挂载 Reference 参考轨对比完成 100Hz HPF、动态压缩与 Room Reverb，导出完整纯民谣成品"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "N6"
+    title: "Progressive House 电子鼓组与 Vital 合成器音色库"
+    stage: "building_blocks"
+    prereqs: ["N2"]
+    status: "locked"
+    difficulty: "medium"
+    observable_output: "在 FL Studio 编写 8 小节扎实律动的 House 鼓组（Four-on-the-floor + 反拍踩镲 + 分层 Clap/Snare）；在 Vital (VST3) 中独立调制并保存 Sub Bass、Pluck、Pad、Supersaw 四类可用预设"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "N7"
+    title: "Build-up 情绪推进、Drop 爆发与侧链响度工程"
+    stage: "building_blocks"
+    prereqs: ["N6"]
+    status: "locked"
+    difficulty: "high"
+    observable_output: "完成 16 小节 Build-up → Drop 核心段（自动化滤波器曲线 + Snare Roll + Riser + Drop 前半拍留白）；配置底鼓 Sidechain 侧链、低频单声道化与总线 Limiter，对照 Reference 导出 1 首完整纯 EDM 成品"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "N8"
+    title: "Folk-House 124 BPM 同速半拍结构编排与实录"
+    stage: "real_application"
+    prereqs: ["N5", "N7"]
+    status: "locked"
+    difficulty: "high"
+    observable_output: "工程全局锁定 124 BPM，主歌录制 Half-time 舒缓木吉他分解/轻扫，预副歌引入 Pad 与滤波器拉升，副歌 Drop 录制带 Palm Mute 切音的木吉他高频扫弦并做声像避让（Pan ±30%），结构衔接自然无断层"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "N9"
+    title: "Folk-House 终极融合混音与成品母带导出"
+    stage: "real_application"
+    prereqs: ["N8"]
+    status: "locked"
+    difficulty: "high"
+    observable_output: "对木吉他执行 100–150Hz 高通切除与 400–600Hz 浑浊频段衰减、施加 1–2dB 轻微底鼓侧链呼吸感，并通过公共混响通道粘合原声与电子音色，最终导出达到商业参考响度的 1 首完整 Folk-House 成品"
+    weak_points: []
+    review_stage: 0
+    next_review: null

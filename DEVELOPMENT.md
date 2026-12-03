@@ -57,7 +57,8 @@ bookReadingNote/
 │   ├── presenter-drills/               # 🎙️ 表达与讲书人刻意练习任务库 (MVP打卡卡片)
 │   ├── qa-expression-drills/           # ✍️ 问答表达与公开写作内化刻意练习任务库 (一鱼三吃 MVP + 6节点DAG)
 │   ├── video-security-lab/             # 🛡️ 视频加密与防盗录攻防实战任务库（三阶红蓝对抗天梯）
-│   └── zhihu-profiler/                 # 🔍 知乎答主客观分析与认知训练工作区（双盲流水线、前端导出与清洗切片）
+│   ├── zhihu-profiler/                 # 🔍 知乎答主客观分析与认知训练工作区（双盲流水线、前端导出与清洗切片）
+│   └── guitar-edm-production/          # 🎸 木吉他 + FL Studio 跨平台编曲实战（民谣 → EDM → Folk-House 9节点DAG）
 ├── archive/                            # 🗄️ 归档留痕库
 │   └── raw-notes/                      # 原始草稿存底（按 YYYY-MM 归档，不可逆防丢）
 ├── scripts/                            # ⚙️ 自动化工具与质量门禁脚本库
