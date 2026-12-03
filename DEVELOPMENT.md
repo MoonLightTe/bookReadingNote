@@ -58,7 +58,8 @@ bookReadingNote/
 │   ├── qa-expression-drills/           # ✍️ 问答表达与公开写作内化刻意练习任务库 (一鱼三吃 MVP + 6节点DAG)
 │   ├── video-security-lab/             # 🛡️ 视频加密与防盗录攻防实战任务库（三阶红蓝对抗天梯）
 │   ├── zhihu-profiler/                 # 🔍 知乎答主客观分析与认知训练工作区（双盲流水线、前端导出与清洗切片）
-│   └── guitar-edm-production/          # 🎸 木吉他 + FL Studio 跨平台编曲实战（民谣 → EDM → Folk-House 9节点DAG）
+│   ├── guitar-edm-production/          # 🎸 木吉他 + FL Studio 跨平台编曲实战（民谣 → EDM → Folk-House 9节点DAG）
+│   └── memory-number-pegs/             # 🧠 记忆法数字意象编码表定稿任务（0~9 & 00~99 基线留档、体检与社区调研清单）
 ├── archive/                            # 🗄️ 归档留痕库
 │   └── raw-notes/                      # 原始草稿存底（按 YYYY-MM 归档，不可逆防丢）
 ├── scripts/                            # ⚙️ 自动化工具与质量门禁脚本库
@@ -247,6 +248,7 @@ tags:
 - [ ] 推进《成为讲书人》第 3 章“如何精准传递书中的信息”研读 (阶梯思考题 5 已就绪)
 - [ ] 推进 `learnhub-engine` 核心引擎轮子开发（N1 结构保护原子分块器与本地检索）
 - [ ] 推进 `eva-blog` 个人技术博客实战（N1 架构设计与 Markdown 样式契约）
+- [ ] 推进 `memory-number-pegs` 记忆法数字意象编码表任务（查阅社区好做法 ➔ 淘汰撞车/抽象项 ➔ 定稿抽查）
 
 ---
 
