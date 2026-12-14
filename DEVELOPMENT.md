@@ -33,9 +33,11 @@ bookReadingNote/
 │       │   └── references/design-spec.md # 架构决策规范原件 (Rationale & Trade-offs)
 │       ├── quality-harness/            # 🛡️ Uncle Bob 质量门禁与自愈总督（双轨路由：--lean 极速 vs --deliver 严格）
 │       │   └── SKILL.md
-│       └── nyx/                        # 🌌 深度思考与提示语路由总督（45件精炼法宝矩阵、辨证引路与全域接力）
-│           ├── SKILL.md
-│           └── references/             # 7 大场景法宝原文（一字不改强约束库）
+│       ├── nyx/                        # 🌌 深度思考与提示语路由总督（45件精炼法宝矩阵、辨证引路与全域接力）
+│       │   ├── SKILL.md
+│       │   └── references/             # 7 大场景法宝原文（一字不改强约束库）
+│       └── shuangxiu/                  # ⚖️ 术道双修（技能拆解：术=理论层 × 道=实践层，映射表与路径排序）
+│           └── SKILL.md
 ├── .agents/
 │   └── skills/                         # ZCode 原生 Skill 发现目录（与 .gemini/skills 保持双向镜像同步）
 ├── .crossnote/                         # Crossnote (MPE) 预览样式工作区 (style.less：Mermaid CJK 防截断)
