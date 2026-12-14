@@ -6,10 +6,10 @@
 
 ## 1. 核心设计哲学 (First Principles & KISS)
 
-1. **输入阻力最小化**：阅读思考第一，格式排版第二。阅读时的随手草稿丢入 `reading/drafts/`，无需在阅读时纠结目录层级。
+1. **输入阻力最小化**：阅读思考第一，格式排版第二。阅读时的随手草稿丢入 `reading/`，无需在阅读时纠结目录层级。
 2. **两级扁平分类**：正式书籍归档于 `books/<category>/<book-name>/`，分类仅限一层大领域（tech, thinking, management, humanities 等），避免深层目录陷阱。
 3. **分章精读与导读中枢**：
-   - 严肃/大部头专著：采用独立书籍目录，分章记为 `ch0X-xxx.md`，由目录下的 `README.md` 担任总结与导读中枢。
+   - 严肃/大部头专著：采用独立书籍目录，分章记为 `ch0X-xxx.md`，由目录下的 `guide.md` 担任总结与导读中枢。
    - 通识/轻量书：支持单文件快速记录。
 4. **思维导图与原文资产作为常驻单一事实源**：
    - 持续更新的思维导图位于书籍目录（`mindmap.xmind`），绝不作为一次性草稿归档或切片。
@@ -26,7 +26,8 @@ bookReadingNote/
 │       ├── reading-coach/              # 深度阅读领读与主题研讨教练（读前/读中/跨书引导）
 │       │   └── SKILL.md
 │       ├── note-archiver/              # 自动化归档、领域梳理与原件存底（多书批量分流）
-│       │   └── SKILL.md
+│       │   ├── SKILL.md
+│       │   └── references/             # 资产可召回规范与回归评测原件 (retrieval-spec / regression-evals)
 │       ├── mastery-planner/            # 🎯 硬核学习架构师（DAG依赖图、工时微步、费曼门禁与状态机）
 │       │   ├── SKILL.md
 │       │   └── references/design-spec.md # 架构决策规范原件 (Rationale & Trade-offs)
@@ -37,6 +38,7 @@ bookReadingNote/
 │           └── references/             # 7 大场景法宝原文（一字不改强约束库）
 ├── .agents/
 │   └── skills/                         # ZCode 原生 Skill 发现目录（与 .gemini/skills 保持双向镜像同步）
+├── .crossnote/                         # Crossnote (MPE) 预览样式工作区 (style.less：Mermaid CJK 防截断)
 ├── .templates/                         # 标准化模板
 │   ├── chapter-template.md             # 章节精读模板
 │   ├── book-summary-template.md        # 全书导读中枢模板 (guide.md)
@@ -49,13 +51,17 @@ bookReadingNote/
 │   └── humanities/                     # 人文、社科、历史哲学
 ├── topics/                             # 🌐 领域全景与主题阅读研讨区 (Syntopical Reading)
 │   ├── README.md                       # 全局领域标签拓扑矩阵
-│   └── quotes-matrix.md                # 💎 灵感金句与认知索引矩阵 (场景化检索与调用)
+│   ├── quotes-matrix.md                # 💎 灵感金句与认知索引矩阵 (场景化检索与调用)
+│   ├── character-profiling-handbook.md # 🔍 客观人物分析与认知训练手册 (知乎双盲分析)
+│   ├── clean-architecture-harness.md   # 🛡️ Uncle Bob 质量门禁体系专论
+│   └── qa-expression-methodology.md    # ✍️ 问答表达与公开写作方法论报告
 ├── learning-tasks/                     # 🛠️ 硬核工程与造轮子实战任务库（读写结合、代码落地，自治内聚 study-state.yaml）
 │   ├── eva-blog/                       # ⚡ EVA 战术终端风格个人技术博客实战（Astro 7 + Unified + MAGI 终端 + Pagefind）
 │   ├── learnhub-engine/                # 🔍 LearnHub 核心引擎轻量造轮子实战（原子切片、向量与 RRF 检索、Diff 写入确认）
 │   ├── webgl-fps-engine/               # 🎮 Web 3D 游戏引擎开发实战（5大阶段分章打卡，解耦并发 DAG）
 │   ├── presenter-drills/               # 🎙️ 表达与讲书人刻意练习任务库 (MVP打卡卡片)
 │   ├── qa-expression-drills/           # ✍️ 问答表达与公开写作内化刻意练习任务库 (一鱼三吃 MVP + 6节点DAG)
+│   ├── clean-architecture-harness/     # 🛡️ Uncle Bob 质量门禁体系实战任务库 (verify-harness.sh 配套)
 │   ├── video-security-lab/             # 🛡️ 视频加密与防盗录攻防实战任务库（三阶红蓝对抗天梯）
 │   ├── zhihu-profiler/                 # 🔍 知乎答主客观分析与认知训练工作区（双盲流水线、前端导出与清洗切片）
 │   ├── guitar-edm-production/          # 🎸 木吉他 + FL Studio 跨平台编曲实战（民谣 → EDM → Folk-House 9节点DAG）
@@ -94,7 +100,7 @@ tags:
 ---
 ```
 
-### 全书总结 (`README.md`)
+### 全书导读中枢 (`guide.md`)
 ```yaml
 ---
 title: "书名"
@@ -188,12 +194,13 @@ tags:
 
 ---
 
-## 5. Skill 持续演进与自愈机制 (Skill Evolution & Feedback Loop)
+## 6. Skill 持续演进与自愈机制 (Skill Evolution & Feedback Loop)
 
-为保证知识库专属 Skills（`reading-coach`、`note-archiver`、`mastery-planner` 与 `nyx`）保持生命力并根据用户的阅读习惯持续进化，建立以下演进机制：
+为保证知识库专属 Skills（`reading-coach`、`note-archiver`、`mastery-planner`、`nyx` 与 `quality-harness`）保持生命力并根据用户的阅读习惯持续进化，建立以下演进机制：
 
 1. **健康体检与审计**：
    - 随时通过 `/yuex-skill-doctor mastery-planner`、`/yuex-skill-doctor note-archiver`、`/yuex-skill-doctor reading-coach` 或 `/yuex-skill-doctor nyx` 触发全面健康诊断，对照 14 项铁律排查弱化措辞、缺失边界等缺陷；
+   - **调用环境注记（2026-12-14 核查）**：`yuex-skill-doctor` 现安装于 Claude Code / Gemini 的用户级技能目录（`~/.claude/skills/`、`~/.gemini/config/skills/`），未同步至 `~/.agents/skills/`，ZCode 会话不可直接点名，请到对应端使用。
    - `mastery-planner 2.0` 经 `yuex-skill-doctor` 审计重塑，全面引入 TDD 红灯测试脚手架、三阶阻抗降阶梯（机理剥离→最小反例→具象隐喻）、工时弹性三档位与顿悟交付契约，架构决策原件见 [.gemini/skills/mastery-planner/references/design-spec.md](./.gemini/skills/mastery-planner/references/design-spec.md)；
    - `nyx`（夜之女神）作为全库思考中枢与提示语总督，维护 45 件精炼法宝矩阵（32 原生思考提示词 + 7 进阶工程技能 + 6 社区顶级法宝），恪守“原提示词逐字不改”与“对不上就说对不上”铁律，并在思考方案成熟后，精准接力至 `reading-coach`（精读）、`mastery-planner`（代码实战规划）或 `note-archiver`（金句沉淀）。
 2. **渐进式反馈沉淀 (Feedback Archive)**：
@@ -205,13 +212,15 @@ tags:
 
 ### 外部 Skill 工具箱（用户级 `~/.agents/skills/`，2026-11-15 部署）
 
+> ⚠️ **留档注记（2026-12-14 核查）**：`~/.agents/skills/` 目录此前由 Antigravity 管理，下列 `learn` 与 cc-thinking-skills 5 项现已不在该目录中（ZCode 会话不可见）。以下内容保留作历史留档，如需使用请先补装。
+
 - **`learn`**：结构化自主学习教练（6 阶段 14 步学习科学方法论，已适配中文触发词与本仓库 `learning-tasks/`、`references/` 结构）。用于跨会话的学习进度调度与检索复习，与 reading-coach（单章领读）形成长短线互补。
 - **cc-thinking-skills 选装 5 项**：`thinking-systems`（系统动力学，对口 DDIA）、`thinking-probabilistic`（概率思维，对口《思考，快与慢》）、`thinking-steel-manning`（先立最强反方，补强批判维度）、`thinking-first-principles`（第一性原理，对口引擎造轮子）、`thinking-pre-mortem`（事前验尸，对口阶段验收）。均为**手动点名调用**（`disable-model-invocation: true`），不参与自动触发。
 - 上述工具属个人用户级环境，不提交本仓库；在本库深读时可显式点名配合使用。
 
 ---
 
-## 6. Git 版本控制与维护准则
+## 7. Git 版本控制与维护准则
 
 1. **分支策略**：个人知识库默认基于 `main` 主干开发。
 2. **提交规范 (Conventional Commits)**：
@@ -225,7 +234,7 @@ tags:
 
 ---
 
-## 7. TODOs 与演进规划
+## 8. TODOs 与演进规划
 
 - [x] 初始化目录骨架与规范文档 `DEVELOPMENT.md`
 - [x] 创建标准化模板 (`chapter-template.md`, `book-summary-template.md`, `topic-synthesis-template.md`)
@@ -252,11 +261,11 @@ tags:
 
 ---
 
-## 8. Uncle Bob 自动化质量门禁体系 (Quality Harness Specification)
+## 9. Uncle Bob 自动化质量门禁体系 (Quality Harness Specification)
 
 本知识库与工程实战任务遵循 **Uncle Bob（罗伯特·C·马丁）代码质量门禁与自愈闭环哲学**，践行“将刚性留给机器指标，将弹性留给阈值与分层，门禁本身必须经受金丝雀检验”。
 
-### 8.1 三层解耦架构
+### 9.1 三层解耦架构
 1. **指令层 (Skill / AGENTS.md)**：语言中立的行为说明书，约束 Agent 必须“写前出架构图、改完跑 quick、交付跑 deliver、看报错自愈、严禁改单测绕过”。
 2. **调度核心 (`scripts/verify-harness.sh`)**：语言中立调度器，负责：
    - 自动扫描并激活项目对应的 `scripts/adapters/*.sh`；
@@ -268,7 +277,7 @@ tags:
    - `java.sh`：Maven/Gradle + JUnit 5 + JaCoCo + PITest。
    - `canary.sh`：注入典型坏用例（单测失败、CRAP=40.7 超标、变异体存活），供自检验证门禁未哑火。
 
-### 8.2 核心命令契约 (双轨制)
+### 9.2 核心命令契约 (双轨制)
 ```bash
 # 1. 日常极简极速模式 (5秒极速反馈: 单元测试 + 圈复杂度硬卡<=10 + 物理防改测试)
 ./scripts/verify-harness.sh --lean
@@ -283,7 +292,7 @@ tags:
 ./scripts/verify-harness.sh --self-test
 ```
 
-### 8.3 专属配套技能 (`quality-harness`)
+### 9.3 专属配套技能 (`quality-harness`)
 - 位于 `.agents/skills/quality-harness/SKILL.md`（与 `.gemini/skills/` 保持镜像同步）；
 - 支持根据任务风险与规模自动或手动路由执行模式（`--lean` vs `--deliver`）；
 - 严格贯彻“契约前置出图 ➔ 测试锁定防篡改 ➔ 报错自愈循环 ➔ 交付签字卡片”闭环；

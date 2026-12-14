@@ -60,8 +60,8 @@
 
 - **💎 灵感金句与认知矩阵**：[💎 金句索引库 (`topics/quotes-matrix.md`)](./topics/quotes-matrix.md)（按场景调用的经典摘抄与提炼模型）
 - **🛠️ 硬核工程任务库**：[🎮 Web 3D 实战任务库 (`learning-tasks/webgl-fps-engine/`)](./learning-tasks/webgl-fps-engine/README.md)
-- **临时草稿区**：[`reading/drafts/`](./reading/drafts/)（阅读时随手记）
-- **持续思维导图**：[`reading/live-assets/`](./reading/live-assets/)（全书长线演进脑图）
+- **临时草稿区**：[`reading/`](./reading/)（阅读时随手记，归档后 Inbox Zero）
+- **持续思维导图**：各书籍目录下常驻演进的 `mindmap.xmind`（如 [DDIA](./books/tech/设计数据密集型应用/mindmap.xmind)）
 - **书籍归档库**：
   - [💻 技术与架构 (`books/tech/`)](./books/tech/)
   - [🧠 思维与方法论 (`books/thinking/`)](./books/thinking/)
