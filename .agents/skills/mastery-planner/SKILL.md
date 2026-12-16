@@ -106,7 +106,8 @@ Mastery Planner Flow:
    - 检查 `study-state.yaml` 中所有 `status: mastered` 且 `next_review <= 当前日期` 的节点；
    - 占用开局 10~15 分钟，出 **1 道封闭式主动回忆实战题**（不看源码默写核心逻辑/推导边界）。
 3. **P1 难点前置攻坚 (Hard-First)**：
-   - 优先挑选 `difficulty: high` 且 `status: in_progress` 或 `ready` 的节点。
+   - 优先挑选 `difficulty: high` 且 `status: in_progress` 或 `ready` 的节点；
+   - 若当前任务目录下存在 `learning-records/`，先快速扫一眼历史记录，避开已踩透的坑并动态校准今日任务的最近发展区（ZPD）难度。
 
 #### 任务输出格式锁定（TDD 红灯脚手架规范）：
 每个工程/实战任务必须包含以下要素，严禁空泛：
@@ -148,6 +149,8 @@ Mastery Planner Flow:
     场景: ...
     > 提示: 可通过 `/archive-note --quick` 或由总督接力归档至 topics/quotes-matrix.md
     ```
+- **学习版 ADR 沉淀 (`learning-records/`)**：
+  - 若本次攻坚暴露出**非显性底层认知或反直觉踩坑**（未来容易再忘或值得校准后续难度），在当前任务目录下懒创建 `learning-records/000X-<slug>.md`（仅写 3 项：触发场景 / 打破的误区 / 修正后的心智模型，不记流水账）；普通顺利通关则跳过。
 - 将状态变更持久化回写 `study-state.yaml`。
 
 ---

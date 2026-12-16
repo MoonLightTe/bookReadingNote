@@ -21,8 +21,8 @@
 
 ```text
 bookReadingNote/
-├── .gemini/
-│   └── skills/
+├── .agents/
+│   └── skills/                         # 项目专属 Skill 唯一实体目录（仅本项目生效；通过 ~/.agents/skillctl.py backup 纯备份至 ~/.agents/project-backups/bookReadingNote/）
 │       ├── reading-coach/              # 深度阅读领读与主题研讨教练（读前/读中/跨书引导）
 │       │   └── SKILL.md
 │       ├── note-archiver/              # 自动化归档、领域梳理与原件存底（多书批量分流）
@@ -33,13 +33,11 @@ bookReadingNote/
 │       │   └── references/design-spec.md # 架构决策规范原件 (Rationale & Trade-offs)
 │       ├── quality-harness/            # 🛡️ Uncle Bob 质量门禁与自愈总督（双轨路由：--lean 极速 vs --deliver 严格）
 │       │   └── SKILL.md
-│       ├── nyx/                        # 🌌 深度思考与提示语路由总督（45件精炼法宝矩阵、辨证引路与全域接力）
-│       │   ├── SKILL.md
-│       │   └── references/             # 7 大场景法宝原文（一字不改强约束库）
-│       └── shuangxiu/                  # ⚖️ 术道双修（技能拆解：术=理论层 × 道=实践层，映射表与路径排序）
-│           └── SKILL.md
-├── .agents/
-│   └── skills/                         # ZCode 原生 Skill 发现目录（与 .gemini/skills 保持双向镜像同步）
+│       └── nyx/                        # 🌌 深度思考与提示语路由总督（45件精炼法宝矩阵、辨证引路与全域接力）
+│           ├── SKILL.md
+│           └── references/             # 7 大场景法宝原文（一字不改强约束库）
+├── .gemini/
+│   └── skills/                         # 指向 ../.agents/skills/<name> 的相对路径软链视图（消除双份硬拷贝；shuangxiu 已晋升全局 ~/.agents/skills/）
 ├── .crossnote/                         # Crossnote (MPE) 预览样式工作区 (style.less：Mermaid CJK 防截断)
 ├── .templates/                         # 标准化模板
 │   ├── chapter-template.md             # 章节精读模板
@@ -202,7 +200,7 @@ tags:
 
 1. **健康体检与审计**：
    - 随时通过 `/yuex-skill-doctor mastery-planner`、`/yuex-skill-doctor note-archiver`、`/yuex-skill-doctor reading-coach` 或 `/yuex-skill-doctor nyx` 触发全面健康诊断，对照 14 项铁律排查弱化措辞、缺失边界等缺陷；
-   - **调用环境注记（2026-12-14 核查）**：`yuex-skill-doctor` 现安装于 Claude Code / Gemini 的用户级技能目录（`~/.claude/skills/`、`~/.gemini/config/skills/`），未同步至 `~/.agents/skills/`，ZCode 会话不可直接点名，请到对应端使用。
+   - **调用环境注记（2026-12-16 统一收编更新）**：`yuex-skill-doctor`、`shuangxiu` 等通用全局 Skill 已统一收编至 `~/.agents/skills/` 并投影至 Claude Code / Gemini / Codex 全端；本库 5 个项目专属 Skill 仅在 `bookReadingNote` 内生效，同时通过 `python3 ~/.agents/skillctl.py backup` 纯备份至 `~/.agents/project-backups/bookReadingNote/`（不污染全局上下文）。
    - `mastery-planner 2.0` 经 `yuex-skill-doctor` 审计重塑，全面引入 TDD 红灯测试脚手架、三阶阻抗降阶梯（机理剥离→最小反例→具象隐喻）、工时弹性三档位与顿悟交付契约，架构决策原件见 [.gemini/skills/mastery-planner/references/design-spec.md](./.gemini/skills/mastery-planner/references/design-spec.md)；
    - `nyx`（夜之女神）作为全库思考中枢与提示语总督，维护 45 件精炼法宝矩阵（32 原生思考提示词 + 7 进阶工程技能 + 6 社区顶级法宝），恪守“原提示词逐字不改”与“对不上就说对不上”铁律，并在思考方案成熟后，精准接力至 `reading-coach`（精读）、`mastery-planner`（代码实战规划）或 `note-archiver`（金句沉淀）。
 2. **渐进式反馈沉淀 (Feedback Archive)**：
