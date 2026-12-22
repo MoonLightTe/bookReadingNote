@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A版（裸跑无契约）— 导管管理</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #f3f4ff 0%, #eef2ff 100%);
+      color: #000000;
+      min-height: 100vh;
+    }
+    .topbar {
+      height: 64px;
+      background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      box-shadow: 0 8px 24px rgba(79, 70, 229, 0.28);
+    }
+    .topbar h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
+    .badge-pill {
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(8px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 28px auto;
+      padding: 0 24px;
+    }
+    .hero-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+    .stat-card .label { color: #6b7280; font-size: 13px; margin-bottom: 8px; }
+    .stat-card .val { font-size: 28px; font-weight: 800; color: #4f46e5; }
+    .main-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+    }
+    .filter-box {
+      background: #f3f4f6;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .filter-box input, .filter-box select {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      font-size: 14px;
+      background: #fff;
+    }
+    .btn {
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+    }
+    .btn-purple { background: linear-gradient(90deg, #6366f1, #8b5cf6); }
+    .btn-green { background: #10b981; }
+    .btn-blue { background: #3b82f6; }
+    .btn-orange { background: #f59e0b; }
+    .inner-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left;
+      padding: 14px 12px;
+      font-size: 13px;
+      color: #4b5563;
+      background: #f9fafb;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    td {
+      padding: 16px 12px;
+      font-size: 14px;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-green { background: #10b981; }
+    .tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .tag-active { background: #ede9fe; color: #6d28d9; }
+    .tag-done { background: #f3f4f6; color: #6b7280; }
+    .action-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: none;
+      font-size: 12px;
+      color: #fff;
+      cursor: pointer;
+      margin-right: 6px;
+    }
+    .note-banner {
+      margin-top: 20px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h1>✨ 智能医疗导管管理系统</h1>
+    <span class="badge-pill">A版对照：未提供 DESIGN.md 时的典型“AI 味”输出</span>
+  </div>
+
+  <div class="container">
+    <div class="hero-cards">
+      <div class="stat-card"><div class="label">在位导管总数</div><div class="val">3</div></div>
+      <div class="stat-card"><div class="label">高危导管</div><div class="val" style="color:#ef4444">2</div></div>
+      <div class="stat-card"><div class="label">今日待护理</div><div class="val" style="color:#10b981">2</div></div>
+      <div class="stat-card"><div class="label">历史已拔管</div><div class="val" style="color:#6b7280">1</div></div>
+    </div>
+
+    <div class="main-card">
+      <div class="filter-box">
+        <input type="text" placeholder="搜索导管名称..." />
+        <select><option>全部状态</option><option>在位</option><option>已拔管</option></select>
+        <button class="btn btn-blue">查询</button>
+        <button class="btn btn-purple">+ 新增导管</button>
+        <button class="btn btn-green">批量护理</button>
+        <button class="btn btn-orange">导出报表</button>
+      </div>
+
+      <div class="inner-card">
+        <table>
+          <thead>
+            <tr>
+              <th>导管名称</th>
+              <th>风险</th>
+              <th>部位</th>
+              <th>型号</th>
+              <th>置管时间</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><i>中心静脉导管 (CVC)</i></td>
+              <td><span class="dot dot-red" title="高危"></span></td>
+              <td>右颈内静脉</td>
+              <td>7Fr双腔</td>
+              <td>2026-12-18 09:30</td>
+              <td><span class="tag tag-active">在位</span></td>
+              <td>
+                <button class="action-btn" style="background:#6366f1">护理</button>
+                <button class="action-btn" style="background:#10b981">编辑</button>
+                <button class="action-btn" style="background:#ef4444">拔管</button>
+              </td>
+            </tr>
+            <tr>
+              <td><i>气管插管</i></td>
+              <td><span class="dot dot-red" title="高危"></span></td>
+              <td>经口</td>
+              <td>7.5#</td>
+              <td>2026-12-19 14:15</td>
+              <td><span class="tag tag-active">在位</span></td>
+              <td>
+                <button class="action-btn" style="background:#6366f1">护理</button>
+                <button class="action-btn" style="background:#10b981">编辑</button>
+                <button class="action-btn" style="background:#ef4444">拔管</button>
+              </td>
+            </tr>
+            <tr>
+              <td>留置导尿管</td>
+              <td><span class="dot dot-yellow" title="中危"></span></td>
+              <td>尿道</td>
+              <td>16Fr</td>
+              <td>2026-12-20 08:00</td>
+              <td><span class="tag tag-active">在位</span></td>
+              <td>
+                <button class="action-btn" style="background:#6366f1">护理</button>
+                <button class="action-btn" style="background:#10b981">编辑</button>
+                <button class="action-btn" style="background:#ef4444">拔管</button>
+              </td>
+            </tr>
+            <tr>
+              <td>胃管</td>
+              <td><span class="dot dot-green" title="低危"></span></td>
+              <td>左鼻</td>
+              <td>CH12</td>
+              <td>2026-12-15 11:00</td>
+              <td><span class="tag tag-done">已拔管</span></td>
+              <td>
+                <button class="action-btn" style="background:#6366f1">护理</button>
+                <button class="action-btn" style="background:#ef4444">拔管</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note-banner">
+        <strong>对照观察点（为什么裸跑版不能用于 EIS5 临床工作站）：</strong>
+        ① 紫蓝渐变 + 18px 大圆角 + 重阴影 + 卡片套卡片；
+        ② 缺患者身份与过敏/危急值上下文（极易跨患者误操作）；
+        ③ 风险仅靠红黄绿小圆点表达，无文字标签；
+        ④ 4 个彩色按钮并排无主次、灰底查询区、低密度大行高、表格用了斜体；
+        ⑤ 已拔管记录仍可点“护理/拔管”，无状态边界。
+      </div>
+    </div>
+  </div>
+</body>
+</html>

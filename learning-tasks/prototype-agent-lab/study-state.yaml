@@ -1,0 +1,97 @@
+topic: "原型设计 Agent 从 0 到 1 工程实战 (TypeScript)"
+final_goal: "独立交付一个可运行的轻量原型生成 Agent MVP（TS）：输入 PRD + DESIGN.md -> 输出受限 JSON 布局骨架 -> 确定性渲染可交互预览 -> 支持 Search/Replace Diff 局部修改 + Playwright 自动布局自检闭环"
+daily_budget_min: 30
+tech_stack: "TypeScript (Node.js) + Zod + Playwright + axe-core + 原生 HTML/Tailwind"
+explicit_cut_list:
+  - "不做模型微调（SFT/RFT）与自定义投机解码推理基础设施（直接调 LLM API）"
+  - "本期不做 Figma Plugin API / SceneGraph 双向写回与 ELK.js 无限画布（留作二期路线 B）"
+  - "不引入 LangGraph / LangChain 等重型编排框架（用纯 TS 写透核心状态机与工具契约）"
+  - "不做 WebContainer 浏览器端完整 Node 打包沙箱（MVP 用确定性渲染器 + 本地预览即可）"
+nodes:
+  - id: "N1"
+    title: "DESIGN.md 契约提炼与双版本原型对照"
+    stage: "fundamentals"
+    prereqs: []
+    status: "in_progress"
+    difficulty: "low"
+    observable_output: "产出融合版 DESIGN.md + 导管管理 A/B 对照 HTML 原型，并通过浏览器真机自检抓出至少 1 个视觉缺陷并修复（待费曼门禁验收）"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "N2"
+    title: "无框架 Evaluator-Optimizer 状态机循环"
+    stage: "fundamentals"
+    prereqs: []
+    status: "ready"
+    difficulty: "medium"
+    observable_output: "纯 TS 实现 plan -> generate -> evaluate -> fix 有界循环（含最大重试熔断与结构化错误传递），Vitest/Node 单测全绿"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "N3"
+    title: "受限中间表示（IR）与 Zod 组件白名单"
+    stage: "building_blocks"
+    prereqs: ["N1"]
+    status: "locked"
+    difficulty: "high"
+    observable_output: "基于 json-render 思路定义 EIS5 受限组件树 Zod Schema（含合法组件、Props 枚举与嵌套约束），单测验证非法组件/幻觉属性被 100% 拦截并返回可修复报错"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "N4"
+    title: "复杂页面分治规划器（DCGen / LayoutGPT）"
+    stage: "building_blocks"
+    prereqs: ["N1", "N2"]
+    status: "locked"
+    difficulty: "high"
+    observable_output: "实现 PRD -> 区块骨架（Header/Sidebar/Banner/Filter/Table/Detail）分治拆解与无损合并管线，单测断言高优先级临床区块不被遗漏或错位"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "N5"
+    title: "Search/Replace Diff 局部定点补丁引擎"
+    stage: "building_blocks"
+    prereqs: ["N2"]
+    status: "locked"
+    difficulty: "high"
+    observable_output: "实现支持精确匹配、多区块原子应用与失败回滚的 Search/Replace Patch 引擎（参考 Aider Edit Formats），单测覆盖歧义匹配报错与部分失败零污染"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "N6"
+    title: "确定性 DOM 布局断言与视觉自检器"
+    stage: "building_blocks"
+    prereqs: ["N1"]
+    status: "locked"
+    difficulty: "high"
+    observable_output: "基于 Playwright + axe-core 编写断言脚本，自动抓出水平溢出、元素重叠、文字截断与低对比度，输出含选择器与坐标的结构化 JSON 报告"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "N7"
+    title: "受限 IR 确定性渲染器与 Diff 热更新预览"
+    stage: "real_application"
+    prereqs: ["N3", "N5"]
+    status: "locked"
+    difficulty: "medium"
+    observable_output: "将 N3 的受限 JSON IR 确定性编译为遵循 DESIGN.md 的可交互 HTML，并接入 N5 实现局部修改（不整页重写），端到端测试全绿"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "N8"
+    title: "端到端原型 Agent MVP 与 5 用例 Eval 回归集"
+    stage: "real_application"
+    prereqs: ["N4", "N6", "N7"]
+    status: "locked"
+    difficulty: "high"
+    observable_output: "串联 N2–N7 跑通 CLI：输入 PRD -> 分治规划 -> IR 渲染 -> Playwright 自检报错回传自修复 -> 5 个临床页面 Eval 回归测试全绿"
+    weak_points: []
+    review_stage: 0
+    next_review: null

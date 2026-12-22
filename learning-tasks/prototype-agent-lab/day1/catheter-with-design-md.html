@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIS5 急诊急救平台 — 导管管理（严格遵循 DESIGN.md）</title>
+  <style>
+    /* ============ DESIGN.md 真值 Tokens ============ */
+    :root {
+      --eis-primary: #3d707f;
+      --eis-primary-hover: #2c5560;
+      --eis-primary-soft: #ecf1f2;
+      --eis-bg-page: #f7f8f9;
+      --eis-bg-card: #ffffff;
+      --eis-bg-cover: #477582;
+      --eis-border: #dddddd;
+      --eis-text-primary: #1f2a30;
+      --eis-text-secondary: #5b6a72;
+      --eis-text-tertiary: #8b989f;
+      --eis-text-disabled: #bbc5ca;
+      --eis-success: #2ea257;
+      --eis-success-soft: #eaf6ee;
+      --eis-warning: #ed6a0c;
+      --eis-warning-soft: #f9efe8;
+      --eis-danger: #d40000;
+      --eis-danger-soft: #f8e8ea;
+      --eis-triage-1: #d40000;
+      --eis-triage-2: #ed6a0c;
+      --eis-triage-3: #e6af2d;
+      --eis-triage-4: #2ea257;
+      --eis-space-1: 4px;
+      --eis-space-2: 8px;
+      --eis-space-3: 12px;
+      --eis-space-4: 16px;
+      --eis-space-5: 20px;
+      --eis-space-6: 24px;
+      --eis-control-h: 30px;
+      --eis-row-h: 30px;
+      --eis-header-h: 40px;
+      --eis-sidebar-w: 200px;
+      --eis-radius-sm: 4px;
+      --eis-radius-lg: 8px;
+      --eis-shadow-s1: 0 1px 2px rgba(31, 42, 48, 0.06);
+      --eis-shadow-s2: 0 4px 12px rgba(31, 42, 48, 0.08);
+      --eis-shadow-s3: 0 8px 24px rgba(31, 42, 48, 0.12);
+      --eis-font: 'Alibaba PuHuiTi 2.0', 'Source Han Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: var(--eis-font);
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--eis-text-primary);
+      background: var(--eis-bg-page);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: var(--eis-font); }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* ============ 整体工作站壳（40px 顶栏 + 200px 侧栏 + 自适应主区） ============ */
+    .shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .topbar {
+      height: var(--eis-header-h);
+      background: var(--eis-bg-cover);
+      color: var(--eis-bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--eis-space-4);
+      flex-shrink: 0;
+    }
+    .topbar-left { display: flex; align-items: center; gap: var(--eis-space-3); }
+    .brand { font-size: 16px; line-height: 24px; font-weight: 600; }
+    .module-crumb { font-size: 12px; line-height: 18px; opacity: 0.88; padding-left: var(--eis-space-3); border-left: 1px solid rgba(255,255,255,0.28); }
+    .topbar-right { display: flex; align-items: center; gap: var(--eis-space-3); font-size: 12px; line-height: 18px; }
+    .state-switcher {
+      display: inline-flex;
+      background: rgba(255,255,255,0.14);
+      border-radius: var(--eis-radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+    .state-switcher button {
+      height: 24px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: var(--eis-radius-sm);
+      background: transparent;
+      color: rgba(255,255,255,0.86);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .state-switcher button.active {
+      background: var(--eis-bg-card);
+      color: var(--eis-primary);
+      font-weight: 500;
+    }
+
+    .workspace {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* ============ 左侧患者队列（200px） ============ */
+    .sidebar {
+      width: var(--eis-sidebar-w);
+      background: var(--eis-bg-card);
+      border-right: 1px solid var(--eis-border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .sidebar-header {
+      height: 38px;
+      padding: 0 var(--eis-space-3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--eis-border);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .sidebar-count { font-size: 12px; color: var(--eis-text-secondary); font-weight: 400; }
+    .patient-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--eis-space-2);
+      display: flex;
+      flex-direction: column;
+      gap: var(--eis-space-1);
+    }
+    .patient-item {
+      padding: var(--eis-space-2) var(--eis-space-3);
+      border-radius: var(--eis-radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background 0.15s ease;
+    }
+    .patient-item:hover { background: var(--eis-primary-soft); }
+    /* 选中态强制反白：#3d707f 背景 + #ffffff 文字 + 字重 500 */
+    .patient-item.active {
+      background: var(--eis-primary);
+      color: var(--eis-bg-card);
+      font-weight: 500;
+    }
+    .patient-item.active:hover { filter: brightness(0.9); }
+    .patient-item-top { display: flex; align-items: center; justify-content: space-between; gap: var(--eis-space-1); }
+    .bed-no { font-size: 12px; font-weight: 600; }
+    .patient-name { font-size: 14px; }
+    .patient-meta { font-size: 12px; line-height: 18px; color: var(--eis-text-secondary); display: flex; justify-content: space-between; }
+    .patient-item.active .patient-meta { color: rgba(255,255,255,0.85); font-weight: 400; }
+    .triage-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: var(--eis-radius-sm);
+      font-size: 10px;
+      line-height: 16px;
+      font-weight: 500;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .triage-1 { background: var(--eis-triage-1); }
+    .triage-2 { background: var(--eis-triage-2); }
+    .triage-3 { background: var(--eis-triage-3); color: var(--eis-text-primary); }
+    .triage-4 { background: var(--eis-triage-4); }
+
+    /* ============ 主内容区 ============ */
+    .main {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: var(--eis-space-2);
+      gap: var(--eis-space-2);
+      overflow: hidden;
+    }
+
+    /* 医疗优先级第1-2级：患者身份 + 风险标识 Banner（不可折叠） */
+    .patient-banner {
+      background: var(--eis-bg-card);
+      border: 1px solid var(--eis-border);
+      border-radius: var(--eis-radius-sm);
+      padding: var(--eis-space-2) var(--eis-space-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--eis-space-4);
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .banner-identity { display: flex; align-items: center; gap: var(--eis-space-3); flex-wrap: wrap; }
+    .banner-name { font-size: 18px; line-height: 26px; font-weight: 600; color: var(--eis-text-primary); }
+    .banner-kv { font-size: 12px; line-height: 18px; color: var(--eis-text-secondary); display: inline-flex; gap: var(--eis-space-3); flex-wrap: wrap; }
+    .banner-kv strong { color: var(--eis-text-primary); font-weight: 500; }
+    .banner-risks { display: flex; align-items: center; gap: var(--eis-space-2); flex-wrap: wrap; }
+    .risk-chip {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 var(--eis-space-2);
+      border-radius: var(--eis-radius-sm);
+      font-size: 12px;
+      line-height: 18px;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+    .risk-chip.danger { background: var(--eis-danger-soft); color: var(--eis-danger); border-color: #e9b9bf; }
+    .risk-chip.warning { background: var(--eis-warning-soft); color: var(--eis-warning); border-color: #eecebb; }
+
+    /* 二级 Tabs（选中态强制反白） */
+    .sub-tabs {
+      background: var(--eis-bg-card);
+      border: 1px solid var(--eis-border);
+      border-radius: var(--eis-radius-sm);
+      padding: var(--eis-space-1) var(--eis-space-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .tab-group { display: flex; align-items: center; gap: var(--eis-space-1); }
+    .tab-btn {
+      height: 28px;
+      padding: 0 var(--eis-space-3);
+      border: 0;
+      border-radius: var(--eis-radius-sm);
+      background: transparent;
+      color: var(--eis-text-primary);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .tab-btn:hover { background: var(--eis-primary-soft); }
+    .tab-btn.active {
+      background: var(--eis-primary);
+      color: var(--eis-bg-card);
+      font-weight: 500;
+    }
+    .tab-btn.active:hover { filter: brightness(0.9); }
+    .summary-inline { font-size: 12px; color: var(--eis-text-secondary); display: flex; gap: var(--eis-space-4); }
+    .summary-inline strong { color: var(--eis-text-primary); font-weight: 600; }
+    .summary-inline .danger-num { color: var(--eis-danger); }
+
+    /* 白色查询区（禁灰底填充） */
+    .filter-bar {
+      background: var(--eis-bg-card);
+      border: 1px solid var(--eis-border);
+      border-radius: var(--eis-radius-sm);
+      padding: var(--eis-space-2) var(--eis-space-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--eis-space-4);
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .filter-fields { display: flex; align-items: center; gap: var(--eis-space-4); flex-wrap: wrap; }
+    .field { display: flex; align-items: center; gap: var(--eis-space-2); }
+    .field label { font-size: 14px; color: var(--eis-text-primary); font-weight: 500; white-space: nowrap; }
+    .eis-input, .eis-select {
+      height: var(--eis-control-h);
+      padding: 0 var(--eis-space-2);
+      border: 1px solid var(--eis-border);
+      border-radius: var(--eis-radius-sm);
+      background: var(--eis-bg-card);
+      color: var(--eis-text-primary);
+      font-size: 14px;
+      outline: none;
+    }
+    .eis-input:focus, .eis-select:focus {
+      border-color: var(--eis-primary);
+      box-shadow: var(--eis-shadow-s1);
+    }
+    .eis-input::placeholder { color: var(--eis-text-disabled); }
+
+    /* 按钮规范（30px 高，字重 500，同组最多 1 个 primary） */
+    .btn-group { display: flex; align-items: center; gap: var(--eis-space-2); }
+    .eis-btn {
+      height: var(--eis-control-h);
+      padding: 0 var(--eis-space-3);
+      border-radius: var(--eis-radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--eis-space-1);
+      border: 1px solid var(--eis-border);
+      background: var(--eis-bg-card);
+      color: var(--eis-text-primary);
+      white-space: nowrap;
+    }
+    .eis-btn:hover:not(:disabled) {
+      border-color: var(--eis-primary);
+      color: var(--eis-primary);
+    }
+    .eis-btn.primary {
+      background: var(--eis-primary);
+      border-color: var(--eis-primary);
+      color: var(--eis-bg-card);
+    }
+    .eis-btn.primary:hover:not(:disabled) {
+      background: var(--eis-primary-hover);
+      border-color: var(--eis-primary-hover);
+      color: var(--eis-bg-card);
+    }
+    .eis-btn.plain {
+      background: transparent;
+      border-color: #9eb8bf;
+      color: var(--eis-primary);
+    }
+    .eis-btn.plain:hover:not(:disabled) {
+      border-color: var(--eis-primary);
+      color: var(--eis-primary);
+    }
+    .eis-btn.danger {
+      background: var(--eis-danger);
+      border-color: var(--eis-danger);
+      color: var(--eis-bg-card);
+    }
+    .eis-btn.danger:hover:not(:disabled) { background: #a80000; border-color: #a80000; color: #fff; }
+    .eis-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    .link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--eis-primary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .link-btn:hover:not(:disabled) { text-decoration: underline; }
+    .link-btn.danger { color: var(--eis-danger); }
+    .link-btn:disabled { color: var(--eis-text-disabled); cursor: not-allowed; }
+
+    /* ============ 主内容双栏：表格 + 右侧护理记录明细 ============ */
+    .content-split {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      gap: var(--eis-space-2);
+      overflow: hidden;
+    }
+    .panel {
+      background: var(--eis-bg-card);
+      border: 1px solid var(--eis-border);
+      border-radius: var(--eis-radius-sm);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .table-panel { flex: 1; min-width: 0; }
+    .detail-panel { width: 320px; flex-shrink: 0; }
+
+    /* 贴边分割线：横跨全宽，不缩进 */
+    .panel-header {
+      height: 40px;
+      padding: 0 var(--eis-space-3);
+      border-bottom: 1px solid var(--eis-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .panel-title { font-size: 14px; font-weight: 600; color: var(--eis-text-primary); display: flex; align-items: center; gap: var(--eis-space-2); }
+    .selected-hint { font-size: 12px; color: var(--eis-text-secondary); font-weight: 400; }
+
+    /* 表格（无竖向 border、无 stripe、12px 表头/单元格） */
+    .table-scroll { flex: 1; overflow: auto; min-height: 0; }
+    table.eis-table { width: 100%; border-collapse: collapse; table-layout: auto; }
+    table.eis-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--eis-bg-page);
+      color: var(--eis-text-primary);
+      font-size: 12px;
+      line-height: 18px;
+      font-weight: 500;
+      text-align: left;
+      padding: 6px var(--eis-space-3);
+      border-bottom: 1px solid var(--eis-border);
+      white-space: nowrap;
+    }
+    table.eis-table tbody td {
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--eis-text-primary);
+      padding: 6px var(--eis-space-3);
+      border-bottom: 1px solid var(--eis-border);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    table.eis-table tbody tr { height: var(--eis-row-h); cursor: pointer; }
+    table.eis-table tbody tr:hover td { background: var(--eis-primary-soft); }
+    table.eis-table tbody tr.row-selected td {
+      background: var(--eis-primary);
+      color: var(--eis-bg-card);
+      font-weight: 500;
+    }
+    table.eis-table tbody tr.row-selected td .link-btn { color: var(--eis-bg-card); }
+    table.eis-table tbody tr.row-selected td .link-btn.danger { color: #ffd4d4; }
+    table.eis-table tbody tr.row-selected td .link-btn:disabled { color: rgba(255,255,255,0.45); }
+    table.eis-table tbody tr.row-removed td { color: var(--eis-text-secondary); }
+    .sticky-right {
+      position: sticky;
+      right: 0;
+      background: var(--eis-bg-card);
+      box-shadow: -4px 0 8px rgba(31, 42, 48, 0.04);
+    }
+    table.eis-table thead th.sticky-right { background: var(--eis-bg-page); z-index: 3; }
+    table.eis-table tbody tr:hover td.sticky-right { background: var(--eis-primary-soft); }
+    table.eis-table tbody tr.row-selected td.sticky-right { background: var(--eis-primary); }
+
+    /* 状态与风险标签（必须含文字，不靠单色） */
+    .eis-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: var(--eis-radius-sm);
+      font-size: 12px;
+      line-height: 18px;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+    .eis-tag.high { background: var(--eis-danger-soft); color: var(--eis-danger); border-color: #e9b9bf; }
+    .eis-tag.mid { background: var(--eis-warning-soft); color: var(--eis-warning); border-color: #eecebb; }
+    .eis-tag.low { background: var(--eis-success-soft); color: var(--eis-success); border-color: #c0e3cd; }
+    .eis-tag.in-use { background: var(--eis-primary-soft); color: var(--eis-primary); border-color: #c5d4d9; }
+    .eis-tag.removed { background: var(--eis-bg-page); color: var(--eis-text-secondary); border-color: var(--eis-border); }
+
+    /* 右侧护理记录明细 */
+    .detail-body { flex: 1; overflow-y: auto; padding: var(--eis-space-3); display: flex; flex-direction: column; gap: var(--eis-space-3); }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      row-gap: var(--eis-space-1);
+      column-gap: var(--eis-space-2);
+      font-size: 12px;
+      line-height: 18px;
+      padding-bottom: var(--eis-space-3);
+      border-bottom: 1px solid var(--eis-border);
+    }
+    .kv-k { color: var(--eis-text-secondary); text-align: right; }
+    .kv-v { color: var(--eis-text-primary); font-weight: 500; }
+    .record-item {
+      border: 1px solid var(--eis-border);
+      border-radius: var(--eis-radius-sm);
+      padding: var(--eis-space-2);
+      display: flex;
+      flex-direction: column;
+      gap: var(--eis-space-1);
+      font-size: 12px;
+      line-height: 18px;
+    }
+    .record-head { display: flex; justify-content: space-between; color: var(--eis-text-secondary); }
+    .record-actions { display: flex; flex-wrap: wrap; gap: var(--eis-space-1); }
+    .mini-chip {
+      background: var(--eis-bg-page);
+      border: 1px solid var(--eis-border);
+      border-radius: var(--eis-radius-sm);
+      padding: 0 6px;
+      font-size: 10px;
+      line-height: 16px;
+      color: var(--eis-text-primary);
+    }
+
+    /* 四态边界（空/加载/错误） */
+    .boundary-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--eis-space-2);
+      padding: var(--eis-space-6);
+      color: var(--eis-text-secondary);
+      font-size: 12px;
+    }
+    .skeleton-wrap { padding: var(--eis-space-3); display: flex; flex-direction: column; gap: var(--eis-space-2); }
+    .skeleton-line {
+      height: 28px;
+      border-radius: var(--eis-radius-sm);
+      background: linear-gradient(90deg, #f0f2f5 25%, #e6e8eb 50%, #f0f2f5 75%);
+      background-size: 200% 100%;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    /* ============ 标准弹窗（640px 表单 / 480px 二次确认，贴边分割线） ============ */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 42, 48, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-mask.open { display: flex; }
+    .eis-modal {
+      background: var(--eis-bg-card);
+      border-radius: var(--eis-radius-lg);
+      box-shadow: var(--eis-shadow-s3);
+      overflow: hidden;
+      max-height: calc(100vh - 64px);
+      display: flex;
+      flex-direction: column;
+    }
+    .eis-modal.w-640 { width: 640px; max-width: calc(100vw - 32px); }
+    .eis-modal.w-480 { width: 480px; max-width: calc(100vw - 32px); }
+    .modal-header {
+      padding: var(--eis-space-4) var(--eis-space-5) var(--eis-space-3);
+      border-bottom: 1px solid var(--eis-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title { font-size: 16px; line-height: 24px; font-weight: 500; color: var(--eis-text-primary); }
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border: 0;
+      background: transparent;
+      color: var(--eis-primary);
+      font-size: 20px;
+      cursor: pointer;
+      border-radius: var(--eis-radius-sm);
+    }
+    .modal-close:hover { background: var(--eis-primary-soft); }
+    .modal-body {
+      padding: var(--eis-space-4) var(--eis-space-5);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--eis-space-4);
+    }
+    /* 二次确认弹窗严格 24px 留白 */
+    .modal-body.confirm-body { padding: var(--eis-space-6); gap: var(--eis-space-4); }
+    .modal-footer {
+      padding: var(--eis-space-3) var(--eis-space-5) var(--eis-space-4);
+      border-top: 1px solid var(--eis-border);
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--eis-space-2);
+    }
+
+    /* 表单规范：label 右对齐 + 双态校验（必填红框无字 / 格式内联红字） */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--eis-space-4) var(--eis-space-6); }
+    .form-item { display: flex; align-items: flex-start; gap: var(--eis-space-2); }
+    .form-item.span-2 { grid-column: span 2; }
+    .form-label {
+      width: 88px;
+      flex-shrink: 0;
+      text-align: right;
+      font-size: 14px;
+      line-height: 30px;
+      font-weight: 500;
+      color: var(--eis-text-primary);
+    }
+    .form-label.req::before { content: '* '; color: var(--eis-danger); }
+    .form-control { flex: 1; min-width: 0; }
+    .form-control input, .form-control select, .form-control textarea { width: 100%; }
+    .form-control textarea {
+      padding: 6px var(--eis-space-2);
+      border: 1px solid var(--eis-border);
+      border-radius: var(--eis-radius-sm);
+      font-size: 14px;
+      line-height: 20px;
+      resize: vertical;
+      outline: none;
+    }
+    .form-control textarea:focus { border-color: var(--eis-primary); }
+    /* 必填错误：1px 红框 + 浅红底，隐藏文字 */
+    .form-item.err-required .eis-input,
+    .form-item.err-required .eis-select,
+    .form-item.err-required .check-group {
+      border-color: var(--eis-danger);
+      box-shadow: 0 0 0 1px var(--eis-danger);
+      background: var(--eis-danger-soft);
+    }
+    .form-item.err-required .err-msg { display: none; }
+    /* 格式错误：内联红字 */
+    .err-msg { display: none; font-size: 12px; line-height: 18px; color: var(--eis-danger); margin-top: 2px; }
+    .form-item.err-format .err-msg { display: block; }
+    .form-item.err-format .eis-input { border-color: var(--eis-danger); }
+
+    .check-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--eis-space-2) var(--eis-space-4);
+      padding: 4px var(--eis-space-2);
+      border: 1px solid transparent;
+      border-radius: var(--eis-radius-sm);
+    }
+    .check-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--eis-space-1);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .patient-confirm-strip {
+      background: var(--eis-bg-page);
+      border: 1px solid var(--eis-border);
+      border-radius: var(--eis-radius-sm);
+      padding: var(--eis-space-2) var(--eis-space-3);
+      font-size: 12px;
+      color: var(--eis-text-primary);
+    }
+    .toast {
+      position: fixed;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--eis-text-primary);
+      color: var(--eis-bg-card);
+      padding: 6px var(--eis-space-4);
+      border-radius: var(--eis-radius-sm);
+      font-size: 12px;
+      box-shadow: var(--eis-shadow-s2);
+      display: none;
+      z-index: 200;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- 40px 顶部导航 -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand">EIS5 急诊急救工作站</span>
+        <span class="module-crumb">EICU 护理工作台 / 导管管理</span>
+      </div>
+      <div class="topbar-right">
+        <span>演示四态：</span>
+        <div class="state-switcher" id="stateSwitcher">
+          <button class="active" data-mode="normal">正常</button>
+          <button data-mode="empty">空数据</button>
+          <button data-mode="loading">加载态</button>
+          <button data-mode="error">异常重试</button>
+        </div>
+        <span class="num">当前护士：林静（急诊ICU）</span>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- 200px 左侧患者队列 -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <span>在科患者</span>
+          <span class="sidebar-count num" id="patientCount">3 人</span>
+        </div>
+        <div class="patient-list" id="patientList"></div>
+      </aside>
+
+      <!-- 主工作区 -->
+      <main class="main">
+        <!-- 患者身份 + 高风险 Banner（医疗优先级 1 & 2，永不折叠） -->
+        <section class="patient-banner" id="patientBanner"></section>
+
+        <!-- 二级导航 Tabs -->
+        <section class="sub-tabs">
+          <div class="tab-group" id="statusTabs">
+            <button class="tab-btn active" data-status="all">全部导管</button>
+            <button class="tab-btn" data-status="active">在位导管</button>
+            <button class="tab-btn" data-status="removed">已拔管留痕</button>
+          </div>
+          <div class="summary-inline num" id="summaryInline"></div>
+        </section>
+
+        <!-- 白底查询栏 -->
+        <section class="filter-bar">
+          <div class="filter-fields">
+            <div class="field">
+              <label for="kwInput">导管名称</label>
+              <input id="kwInput" class="eis-input" style="width: 176px;" placeholder="名称 / 部位 / 型号" />
+            </div>
+            <div class="field">
+              <label for="riskFilter">风险等级</label>
+              <select id="riskFilter" class="eis-select" style="width: 112px;">
+                <option value="all">全部</option>
+                <option value="高危">高危</option>
+                <option value="中危">中危</option>
+                <option value="低危">低危</option>
+              </select>
+            </div>
+            <div class="btn-group">
+              <button class="eis-btn plain" id="btnReset">重置</button>
+            </div>
+          </div>
+          <!-- 同组最多 1 个 primary，次要 -> 主要排列 -->
+          <div class="btn-group">
+            <button class="eis-btn" id="btnBatchCare" disabled>批量护理</button>
+            <button class="eis-btn primary" id="btnAdd">+ 新增置管</button>
+          </div>
+        </section>
+
+        <!-- 主表格 + 右侧护理明细 -->
+        <section class="content-split">
+          <div class="panel table-panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <span>导管台账</span>
+                <span class="selected-hint num" id="checkedHint">未勾选导管</span>
+              </div>
+              <span class="selected-hint">点击行查看右侧护理记录；操作列固定右侧</span>
+            </div>
+            <div class="table-scroll" id="tableContainer"></div>
+          </div>
+
+          <aside class="panel detail-panel">
+            <div class="panel-header">
+              <span class="panel-title">导管详情与护理追溯</span>
+            </div>
+            <div class="detail-body" id="detailBody"></div>
+          </aside>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 640px 标准弹窗：新增置管 -->
+  <div class="modal-mask" id="addModal">
+    <div class="eis-modal w-640" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="addModalTitle">新增置管登记</h2>
+        <button class="modal-close" data-close="addModal" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="patient-confirm-strip" id="addPatientStrip"></div>
+        <div class="form-grid">
+          <div class="form-item" id="fName">
+            <label class="form-label req" for="inName">导管名称</label>
+            <div class="form-control">
+              <input id="inName" class="eis-input" placeholder="如：中心静脉导管 (CVC)" />
+              <div class="err-msg"></div>
+            </div>
+          </div>
+          <div class="form-item" id="fSite">
+            <label class="form-label req" for="inSite">置管部位</label>
+            <div class="form-control">
+              <input id="inSite" class="eis-input" placeholder="如：右颈内静脉" />
+              <div class="err-msg"></div>
+            </div>
+          </div>
+          <div class="form-item" id="fModel">
+            <label class="form-label req" for="inModel">型号规格</label>
+            <div class="form-control">
+              <input id="inModel" class="eis-input" placeholder="如：7Fr 双腔" />
+              <div class="err-msg"></div>
+            </div>
+          </div>
+          <div class="form-item" id="fRisk">
+            <label class="form-label req" for="inRisk">风险等级</label>
+            <div class="form-control">
+              <select id="inRisk" class="eis-select">
+                <option value="高危">高危</option>
+                <option value="中危">中危</option>
+                <option value="低危">低危</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-item" id="fInside">
+            <label class="form-label" for="inInside">内置(cm)</label>
+            <div class="form-control">
+              <input id="inInside" class="eis-input num" type="number" step="0.5" value="14" />
+              <div class="err-msg">格式错误：置管深度须为非负数字</div>
+            </div>
+          </div>
+          <div class="form-item" id="fOutside">
+            <label class="form-label" for="inOutside">外露(cm)</label>
+            <div class="form-control">
+              <input id="inOutside" class="eis-input num" type="number" step="0.5" value="2" />
+              <div class="err-msg">格式错误：外露长度须为非负数字</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="eis-btn" data-close="addModal">取消</button>
+        <button class="eis-btn primary" id="btnSaveAdd">确认置管</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 640px 标准弹窗：单条/批量护理 -->
+  <div class="modal-mask" id="careModal">
+    <div class="eis-modal w-640" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 class="modal-title" id="careModalTitle">导管护理记录</h2>
+        <button class="modal-close" data-close="careModal" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="patient-confirm-strip" id="careTargetStrip"></div>
+        <div class="form-grid">
+          <div class="form-item span-2" id="fCareActions">
+            <label class="form-label req">护理措施</label>
+            <div class="form-control">
+              <div class="check-group" id="careActionsGroup">
+                <label><input type="checkbox" value="导管标识检查" checked /> 导管标识检查</label>
+                <label><input type="checkbox" value="通畅性评估" checked /> 通畅性评估</label>
+                <label><input type="checkbox" value="生理盐水冲管" /> 生理盐水冲管</label>
+                <label><input type="checkbox" value="敷料更换" /> 敷料更换</label>
+                <label><input type="checkbox" value="固定及皮肤评估" /> 固定及皮肤评估</label>
+              </div>
+              <div class="err-msg"></div>
+            </div>
+          </div>
+          <div class="form-item" id="fCareInside">
+            <label class="form-label" for="careInside">内置(cm)</label>
+            <div class="form-control">
+              <input id="careInside" class="eis-input num" type="number" step="0.5" value="14" />
+              <div class="err-msg">格式错误：深度不能为负数</div>
+            </div>
+          </div>
+          <div class="form-item" id="fCareOutside">
+            <label class="form-label" for="careOutside">外露(cm)</label>
+            <div class="form-control">
+              <input id="careOutside" class="eis-input num" type="number" step="0.5" value="2" />
+              <div class="err-msg">格式错误：外露长度不能为负数</div>
+            </div>
+          </div>
+          <div class="form-item span-2">
+            <label class="form-label" for="careNote">护理备注</label>
+            <div class="form-control">
+              <textarea id="careNote" rows="2" placeholder="局部无红肿渗液，固定妥善，引流通畅"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="eis-btn" data-close="careModal">取消</button>
+        <button class="eis-btn primary" id="btnSaveCare">保存记录</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 480px 二次确认弹窗：拔管（24px 内容留白） -->
+  <div class="modal-mask" id="removeModal">
+    <div class="eis-modal w-480" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 class="modal-title">确认拔管（高危不可逆操作）</h2>
+        <button class="modal-close" data-close="removeModal" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body confirm-body">
+        <div class="patient-confirm-strip" id="removeConfirmStrip"></div>
+        <div class="form-item" id="fRemoveReason">
+          <label class="form-label req" for="removeReason">拔管原因</label>
+          <div class="form-control">
+            <select id="removeReason" class="eis-select">
+              <option value="">请选择拔管原因</option>
+              <option value="治疗结束，遵医嘱拔管">治疗结束，遵医嘱拔管</option>
+              <option value="疑似导管相关性感染">疑似导管相关性感染</option>
+              <option value="导管堵塞或功能障碍">导管堵塞或功能障碍</option>
+              <option value="意外脱管">意外脱管</option>
+            </select>
+            <div class="err-msg"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="eis-btn" data-close="removeModal">取消</button>
+        <button class="eis-btn danger" id="btnConfirmRemove">确认拔管</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const PATIENTS = [
+      {
+        id: 'p1', bed: 'ICU-03', name: '张建国', sex: '男', age: '68岁', visitNo: 'E202612180042',
+        phone: '138****4921', triage: 1, triageText: 'Ⅰ级·濒危', diag: '急性心衰伴呼吸衰竭',
+        risks: [
+          { type: 'danger', text: '过敏：青霉素' },
+          { type: 'danger', text: '高危滑脱风险' },
+          { type: 'warning', text: '危急值：血钾 6.1 mmol/L' }
+        ],
+        catheters: [
+          {
+            id: 'c1', name: '中心静脉导管 (CVC)', site: '右颈内静脉', model: '7Fr 双腔', risk: '高危',
+            insertedAt: '2026-12-18 09:30', days: 5, inside: 14, outside: 2, status: 'active',
+            operator: '陈敏', updatedAt: '2026-12-22 14:00',
+            records: [
+              { time: '2026-12-22 14:00', operator: '林静', inside: 14, outside: 2, actions: ['导管标识检查', '通畅性评估', '敷料更换'], note: '穿刺点干燥无渗血，透明敷料完好。' },
+              { time: '2026-12-21 08:30', operator: '王雪', inside: 14, outside: 2, actions: ['导管标识检查', '生理盐水冲管'], note: '回血通畅，标识清晰。' }
+            ]
+          },
+          {
+            id: 'c2', name: '气管插管', site: '经口', model: '7.5# 带囊', risk: '高危',
+            insertedAt: '2026-12-19 14:15', days: 4, inside: 22, outside: 4, status: 'active',
+            operator: '周明（医师）', updatedAt: '2026-12-22 12:00',
+            records: [
+              { time: '2026-12-22 12:00', operator: '林静', inside: 22, outside: 4, actions: ['导管标识检查', '固定及皮肤评估'], note: '距门齿 22cm，气囊压力 28cmH2O，双肺呼吸音对称。' }
+            ]
+          },
+          {
+            id: 'c3', name: '留置导尿管', site: '尿道', model: '16Fr 双腔', risk: '中危',
+            insertedAt: '2026-12-20 08:00', days: 3, inside: 18, outside: 12, status: 'active',
+            operator: '王雪', updatedAt: '2026-12-22 10:00',
+            records: [
+              { time: '2026-12-22 10:00', operator: '王雪', inside: 18, outside: 12, actions: ['通畅性评估', '固定及皮肤评估'], note: '尿液淡黄清亮，集尿袋低于膀胱水平。' }
+            ]
+          },
+          {
+            id: 'c4', name: '胃管', site: '左鼻腔', model: 'CH14', risk: '低危',
+            insertedAt: '2026-12-15 11:00', days: 4, inside: 52, outside: 8, status: 'removed',
+            operator: '陈敏', updatedAt: '2026-12-19 16:20',
+            removedAt: '2026-12-19 16:20', removeReason: '治疗结束，遵医嘱拔管', removedBy: '陈敏',
+            records: [
+              { time: '2026-12-18 20:00', operator: '陈敏', inside: 52, outside: 8, actions: ['导管标识检查', '固定及皮肤评估'], note: '鼻翼皮肤完整，胃液抽吸在位。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p2', bed: 'ICU-07', name: '李桂兰', sex: '女', age: '54岁', visitNo: 'E202612200118',
+        phone: '159****8832', triage: 2, triageText: 'Ⅱ级·危重', diag: '急性重症胰腺炎',
+        risks: [
+          { type: 'danger', text: '接触隔离' },
+          { type: 'warning', text: '高危导管在位' }
+        ],
+        catheters: [
+          {
+            id: 'c5', name: '外周中心静脉导管 (PICC)', site: '右上肢贵要静脉', model: '4Fr 单腔', risk: '高危',
+            insertedAt: '2026-12-20 15:40', days: 2, inside: 41, outside: 3, status: 'active',
+            operator: '张敏', updatedAt: '2026-12-22 09:00',
+            records: [
+              { time: '2026-12-22 09:00', operator: '林静', inside: 41, outside: 3, actions: ['导管标识检查', '生理盐水冲管'], note: '臂围无异常增长，局部无红肿。' }
+            ]
+          },
+          {
+            id: 'c6', name: '腹腔引流管', site: '右侧腹', model: '24Fr', risk: '中危',
+            insertedAt: '2026-12-21 10:10', days: 1, inside: 16, outside: 10, status: 'active',
+            operator: '李伟（医师）', updatedAt: '2026-12-22 08:00',
+            records: [
+              { time: '2026-12-22 08:00', operator: '林静', inside: 16, outside: 10, actions: ['通畅性评估', '敷料更换'], note: '引出淡血性液体 65mL，敷料干燥。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'p3', bed: '抢救-02', name: '王浩然', sex: '男', age: '32岁', visitNo: 'E202612220009',
+        phone: '136****1029', triage: 3, triageText: 'Ⅲ级·急症', diag: '多发外伤观察',
+        risks: [
+          { type: 'warning', text: '过敏史：待核实' }
+        ],
+        catheters: [
+          {
+            id: 'c7', name: '外周静脉留置针', site: '左前臂头静脉', model: '20G', risk: '低危',
+            insertedAt: '2026-12-22 10:25', days: 1, inside: 3, outside: 1, status: 'active',
+            operator: '林静', updatedAt: '2026-12-22 10:25',
+            records: []
+          }
+        ]
+      }
+    ];
+
+    let state = {
+      patientId: 'p1',
+      statusTab: 'all',
+      keyword: '',
+      risk: 'all',
+      viewMode: 'normal', // normal | empty | loading | error
+      selectedId: 'c1',
+      checkedIds: new Set(),
+      careTargetIds: [],
+      removeTargetId: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const currentPatient = () => PATIENTS.find(p => p.id === state.patientId);
+    const nowStr = () => {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    };
+    const showToast = (msg) => {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    };
+
+    function filteredCatheters() {
+      const list = currentPatient().catheters;
+      return list.filter(c => {
+        if (state.statusTab !== 'all' && c.status !== state.statusTab) return false;
+        if (state.risk !== 'all' && c.risk !== state.risk) return false;
+        if (state.keyword) {
+          const kw = state.keyword.toLowerCase();
+          if (!`${c.name} ${c.site} ${c.model}`.toLowerCase().includes(kw)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderPatients() {
+      $('patientCount').textContent = `${PATIENTS.length} 人`;
+      $('patientList').innerHTML = PATIENTS.map(p => {
+        const activeCount = p.catheters.filter(c => c.status === 'active').length;
+        return `
+          <div class="patient-item ${p.id === state.patientId ? 'active' : ''}" data-pid="${p.id}">
+            <div class="patient-item-top">
+              <span class="patient-name">${p.name}</span>
+              <span class="triage-badge triage-${p.triage}">${'ⅠⅡⅢⅣⅤ'[p.triage - 1]}级</span>
+            </div>
+            <div class="patient-meta num">
+              <span class="bed-no">${p.bed}</span>
+              <span>在位 ${activeCount} 根</span>
+            </div>
+          </div>`;
+      }).join('');
+      document.querySelectorAll('.patient-item').forEach(el => {
+        el.onclick = () => {
+          state.patientId = el.dataset.pid;
+          state.checkedIds.clear();
+          const first = currentPatient().catheters[0];
+          state.selectedId = first ? first.id : null;
+          renderAll();
+        };
+      });
+    }
+
+    function renderBanner() {
+      const p = currentPatient();
+      $('patientBanner').innerHTML = `
+        <div class="banner-identity">
+          <span class="triage-badge triage-${p.triage}" style="height:22px;padding:0 6px;font-size:12px;">${p.triageText}</span>
+          <span class="banner-name">${p.name}</span>
+          <div class="banner-kv num">
+            <span><strong>${p.bed}</strong></span>
+            <span>${p.sex} / ${p.age}</span>
+            <span>就诊号：<strong>${p.visitNo}</strong></span>
+            <span>电话：${p.phone}</span>
+            <span>诊断：<strong>${p.diag}</strong></span>
+          </div>
+        </div>
+        <div class="banner-risks">
+          ${p.risks.map(r => `<span class="risk-chip ${r.type}">${r.text}</span>`).join('')}
+        </div>`;
+    }
+
+    function renderSummary() {
+      const all = currentPatient().catheters;
+      const active = all.filter(c => c.status === 'active');
+      const high = active.filter(c => c.risk === '高危').length;
+      $('summaryInline').innerHTML = `
+        <span>在位 <strong>${active.length}</strong> 根</span>
+        <span>高危在位 <strong class="${high ? 'danger-num' : ''}">${high}</strong> 根</span>
+        <span>已拔管 <strong>${all.length - active.length}</strong> 根</span>`;
+    }
+
+    function renderTable() {
+      const container = $('tableContainer');
+      const btnBatch = $('btnBatchCare');
+      const checkedCount = state.checkedIds.size;
+      $('checkedHint').textContent = checkedCount ? `已勾选 ${checkedCount} 根在位导管` : '未勾选导管';
+      btnBatch.disabled = checkedCount === 0 || state.viewMode !== 'normal';
+
+      if (state.viewMode === 'loading') {
+        container.innerHTML = `<div class="skeleton-wrap">${'<div class="skeleton-line"></div>'.repeat(6)}</div>`;
+        return;
+      }
+      if (state.viewMode === 'error') {
+        container.innerHTML = `
+          <div class="boundary-box">
+            <div>导管台账加载失败，请检查网络连接后重试</div>
+            <button class="eis-btn plain" id="btnRetry">重新加载</button>
+          </div>`;
+        $('btnRetry').onclick = () => { state.viewMode = 'normal'; syncSwitcher(); renderAll(); };
+        return;
+      }
+
+      const rows = state.viewMode === 'empty' ? [] : filteredCatheters();
+      if (!rows.length) {
+        container.innerHTML = `
+          <div class="boundary-box">
+            <div>暂无符合条件的导管记录</div>
+            <button class="eis-btn plain" id="btnEmptyReset">清空筛选</button>
+          </div>`;
+        $('btnEmptyReset').onclick = () => {
+          state.viewMode = 'normal'; state.statusTab = 'all'; state.keyword = ''; state.risk = 'all';
+          $('kwInput').value = ''; $('riskFilter').value = 'all';
+          syncSwitcher(); syncTabs(); renderAll();
+        };
+        return;
+      }
+
+      const activeRows = rows.filter(r => r.status === 'active');
+      const allChecked = activeRows.length > 0 && activeRows.every(r => state.checkedIds.has(r.id));
+
+      container.innerHTML = `
+        <table class="eis-table">
+          <thead>
+            <tr>
+              <th style="width:36px;"><input type="checkbox" id="chkAll" ${allChecked ? 'checked' : ''} ${activeRows.length ? '' : 'disabled'} /></th>
+              <th>导管名称</th>
+              <th>风险等级</th>
+              <th>置管部位</th>
+              <th>型号</th>
+              <th>深度/外露(cm)</th>
+              <th>置管时间</th>
+              <th>留置天数</th>
+              <th>状态</th>
+              <th class="sticky-right" style="width:96px;">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => {
+              const isRemoved = r.status === 'removed';
+              const riskCls = r.risk === '高危' ? 'high' : r.risk === '中危' ? 'mid' : 'low';
+              return `
+                <tr data-cid="${r.id}" class="${r.id === state.selectedId ? 'row-selected' : ''} ${isRemoved ? 'row-removed' : ''}">
+                  <td><input type="checkbox" class="row-chk" data-cid="${r.id}" ${state.checkedIds.has(r.id) ? 'checked' : ''} ${isRemoved ? 'disabled' : ''} /></td>
+                  <td>${r.name}</td>
+                  <td><span class="eis-tag ${riskCls}">${r.risk}</span></td>
+                  <td>${r.site}</td>
+                  <td class="num">${r.model}</td>
+                  <td class="num">${r.inside} / ${r.outside}</td>
+                  <td class="num">${r.insertedAt}</td>
+                  <td class="num">${r.days} 天</td>
+                  <td><span class="eis-tag ${isRemoved ? 'removed' : 'in-use'}">${isRemoved ? '已拔管' : '在位'}</span></td>
+                  <td class="sticky-right">
+                    <button class="link-btn btn-row-care" data-cid="${r.id}" ${isRemoved ? 'disabled' : ''}>护理</button>
+                    <button class="link-btn danger btn-row-remove" data-cid="${r.id}" ${isRemoved ? 'disabled' : ''}>拔管</button>
+                  </td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+        </table>`;
+
+      $('chkAll').onchange = (e) => {
+        if (e.target.checked) activeRows.forEach(r => state.checkedIds.add(r.id));
+        else activeRows.forEach(r => state.checkedIds.delete(r.id));
+        renderTable();
+      };
+      container.querySelectorAll('.row-chk').forEach(chk => {
+        chk.onclick = (e) => e.stopPropagation();
+        chk.onchange = () => {
+          if (chk.checked) state.checkedIds.add(chk.dataset.cid);
+          else state.checkedIds.delete(chk.dataset.cid);
+          renderTable();
+        };
+      });
+      container.querySelectorAll('tbody tr').forEach(tr => {
+        tr.onclick = () => { state.selectedId = tr.dataset.cid; renderTable(); renderDetail(); };
+      });
+      container.querySelectorAll('.btn-row-care').forEach(btn => {
+        btn.onclick = (e) => { e.stopPropagation(); openCareModal([btn.dataset.cid]); };
+      });
+      container.querySelectorAll('.btn-row-remove').forEach(btn => {
+        btn.onclick = (e) => { e.stopPropagation(); openRemoveModal(btn.dataset.cid); };
+      });
+    }
+
+    function renderDetail() {
+      const body = $('detailBody');
+      const row = currentPatient().catheters.find(c => c.id === state.selectedId);
+      if (!row || state.viewMode === 'empty') {
+        body.innerHTML = `<div class="boundary-box">请在左侧选择一根导管查看追溯详情</div>`;
+        return;
+      }
+      body.innerHTML = `
+        <div class="kv-grid">
+          <span class="kv-k">导管名称</span><span class="kv-v">${row.name}</span>
+          <span class="kv-k">置管部位</span><span class="kv-v">${row.site}（${row.model}）</span>
+          <span class="kv-k">原置管人</span><span class="kv-v">${row.operator}</span>
+          <span class="kv-k">置管时间</span><span class="kv-v num">${row.insertedAt}</span>
+          <span class="kv-k">深度/外露</span><span class="kv-v num">内置 ${row.inside} cm / 外露 ${row.outside} cm</span>
+          ${row.status === 'removed' ? `
+            <span class="kv-k">拔管留痕</span>
+            <span class="kv-v" style="color:var(--eis-danger)">${row.removedAt} · ${row.removedBy}（${row.removeReason}）</span>
+          ` : ''}
+        </div>
+        <div style="font-size:12px;font-weight:600;color:var(--eis-text-primary);">护理记录（${row.records.length} 条）</div>
+        ${row.records.length ? row.records.map(rec => `
+          <div class="record-item">
+            <div class="record-head num">
+              <span>${rec.time}</span>
+              <span>操作人：${rec.operator}</span>
+            </div>
+            <div class="record-actions">
+              ${rec.actions.map(a => `<span class="mini-chip">${a}</span>`).join('')}
+            </div>
+            <div style="color:var(--eis-text-secondary);" class="num">内置 ${rec.inside}cm / 外露 ${rec.outside}cm · ${rec.note || '无特殊异常'}</div>
+          </div>
+        `).join('') : '<div class="boundary-box" style="padding:16px;">暂无护理记录</div>'}`;
+    }
+
+    /* ============ 弹窗与双态校验 ============ */
+    function clearErrs(modalId) {
+      document.querySelectorAll(`#${modalId} .form-item`).forEach(el => {
+        el.classList.remove('err-required', 'err-format');
+      });
+    }
+    function openModal(id) { clearErrs(id); $(id).classList.add('open'); }
+    function closeModal(id) { $(id).classList.remove('open'); }
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.onclick = () => closeModal(btn.dataset.close);
+    });
+
+    $('btnAdd').onclick = () => {
+      const p = currentPatient();
+      $('addPatientStrip').textContent = `当前操作患者：${p.name}（${p.bed} · ${p.visitNo}）`;
+      $('inName').value = ''; $('inSite').value = ''; $('inModel').value = '';
+      $('inInside').value = '14'; $('inOutside').value = '2';
+      openModal('addModal');
+    };
+
+    $('btnSaveAdd').onclick = () => {
+      clearErrs('addModal');
+      let ok = true;
+      const name = $('inName').value.trim();
+      const site = $('inSite').value.trim();
+      const model = $('inModel').value.trim();
+      const inside = Number($('inInside').value);
+      const outside = Number($('inOutside').value);
+      if (!name) { $('fName').classList.add('err-required'); ok = false; }
+      if (!site) { $('fSite').classList.add('err-required'); ok = false; }
+      if (!model) { $('fModel').classList.add('err-required'); ok = false; }
+      if (isNaN(inside) || inside < 0) { $('fInside').classList.add('err-format'); ok = false; }
+      if (isNaN(outside) || outside < 0) { $('fOutside').classList.add('err-format'); ok = false; }
+      if (!ok) return;
+
+      const newRow = {
+        id: 'c' + Date.now(), name, site, model, risk: $('inRisk').value,
+        insertedAt: nowStr(), days: 1, inside, outside, status: 'active',
+        operator: '林静', updatedAt: nowStr(), records: []
+      };
+      currentPatient().catheters.unshift(newRow);
+      state.selectedId = newRow.id;
+      closeModal('addModal');
+      renderAll();
+      showToast(`已为 ${currentPatient().name} 登记置管：${name}`);
+    };
+
+    function openCareModal(ids) {
+      state.careTargetIds = ids;
+      const p = currentPatient();
+      const names = ids.map(id => p.catheters.find(c => c.id === id)?.name).filter(Boolean).join('、');
+      $('careModalTitle').textContent = ids.length > 1 ? `批量导管护理（${ids.length} 根）` : '导管护理记录';
+      $('careTargetStrip').textContent = `患者：${p.name}（${p.bed}）｜ 目标导管：${names}`;
+      $('careNote').value = '';
+      openModal('careModal');
+    }
+
+    $('btnBatchCare').onclick = () => openCareModal([...state.checkedIds]);
+
+    $('btnSaveCare').onclick = () => {
+      clearErrs('careModal');
+      const actions = [...document.querySelectorAll('#careActionsGroup input:checked')].map(i => i.value);
+      const inside = Number($('careInside').value);
+      const outside = Number($('careOutside').value);
+      let ok = true;
+      if (!actions.length) { $('fCareActions').classList.add('err-required'); ok = false; }
+      if (isNaN(inside) || inside < 0) { $('fCareInside').classList.add('err-format'); ok = false; }
+      if (isNaN(outside) || outside < 0) { $('fCareOutside').classList.add('err-format'); ok = false; }
+      if (!ok) return;
+
+      const t = nowStr();
+      const note = $('careNote').value.trim();
+      state.careTargetIds.forEach(id => {
+        const row = currentPatient().catheters.find(c => c.id === id);
+        if (row && row.status === 'active') {
+          row.inside = inside;
+          row.outside = outside;
+          row.updatedAt = t;
+          row.records.unshift({ time: t, operator: '林静', inside, outside, actions: [...actions], note });
+        }
+      });
+      state.checkedIds.clear();
+      closeModal('careModal');
+      renderAll();
+      showToast(`已保存 ${state.careTargetIds.length} 条独立护理记录`);
+    };
+
+    function openRemoveModal(id) {
+      state.removeTargetId = id;
+      const p = currentPatient();
+      const row = p.catheters.find(c => c.id === id);
+      $('removeConfirmStrip').innerHTML = `请再次核对患者与管路：<strong>${p.name}（${p.bed}）</strong> — <strong>${row.name}（${row.site}）</strong>。拔管后将保留追溯记录并禁止继续护理。`;
+      $('removeReason').value = '';
+      openModal('removeModal');
+    }
+
+    $('btnConfirmRemove').onclick = () => {
+      clearErrs('removeModal');
+      const reason = $('removeReason').value;
+      if (!reason) { $('fRemoveReason').classList.add('err-required'); return; }
+      const row = currentPatient().catheters.find(c => c.id === state.removeTargetId);
+      if (row && row.status === 'active') {
+        row.status = 'removed';
+        row.removedAt = nowStr();
+        row.removeReason = reason;
+        row.removedBy = '林静';
+        state.checkedIds.delete(row.id);
+      }
+      closeModal('removeModal');
+      renderAll();
+      showToast(`已完成拔管留痕：${row.name}`);
+    };
+
+    /* ============ 筛选与四态切换 ============ */
+    function syncTabs() {
+      document.querySelectorAll('#statusTabs .tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.status === state.statusTab);
+      });
+    }
+    function syncSwitcher() {
+      document.querySelectorAll('#stateSwitcher button').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === state.viewMode);
+      });
+    }
+
+    document.querySelectorAll('#statusTabs .tab-btn').forEach(btn => {
+      btn.onclick = () => { state.statusTab = btn.dataset.status; syncTabs(); renderTable(); };
+    });
+    document.querySelectorAll('#stateSwitcher button').forEach(btn => {
+      btn.onclick = () => { state.viewMode = btn.dataset.mode; syncSwitcher(); renderTable(); renderDetail(); };
+    });
+    $('kwInput').oninput = (e) => { state.keyword = e.target.value.trim(); renderTable(); };
+    $('riskFilter').onchange = (e) => { state.risk = e.target.value; renderTable(); };
+    $('btnReset').onclick = () => {
+      state.keyword = ''; state.risk = 'all'; state.statusTab = 'all';
+      $('kwInput').value = ''; $('riskFilter').value = 'all';
+      syncTabs(); renderTable();
+    };
+
+    function renderAll() {
+      renderPatients();
+      renderBanner();
+      renderSummary();
+      renderTable();
+      renderDetail();
+    }
+    renderAll();
+  </script>
+</body>
+</html>
