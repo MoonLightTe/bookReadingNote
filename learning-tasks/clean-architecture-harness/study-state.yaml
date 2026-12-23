@@ -1,4 +1,5 @@
 topic: "Uncle Bob 质量门禁体系与 AI 协同实战"
+project_status: "paused"
 final_goal: "从零搭建具备单测对账、CRAP 探针、变异测试、防作弊、金丝雀自检的双轨门禁引擎，并驱动 AI 完成 3 次红灯自愈试金石"
 daily_budget_min: 60
 explicit_cut_list:

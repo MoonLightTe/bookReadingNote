@@ -60,7 +60,7 @@
 ## 🧭 知识库快速导航
 
 - **💎 灵感金句与认知矩阵**：[💎 金句索引库 (`topics/quotes-matrix.md`)](./topics/quotes-matrix.md)（按场景调用的经典摘抄与提炼模型）
-- **🛠️ 硬核工程任务库**：[🎮 Web 3D 实战任务库 (`learning-tasks/webgl-fps-engine/`)](./learning-tasks/webgl-fps-engine/README.md)
+- **🗂️ 学习任务待做总控台**：[待做任务清单 (`learning-tasks/BACKLOG.md`)](./learning-tasks/BACKLOG.md)（WIP 硬上限 ≤ 2，当前全部休眠任务已统一收编归档）
 - **临时草稿区**：[`reading/`](./reading/)（阅读时随手记，归档后 Inbox Zero）
 - **持续思维导图**：各书籍目录下常驻演进的 `mindmap.xmind`（如 [DDIA](./books/tech/设计数据密集型应用/mindmap.xmind)）
 - **书籍归档库**：
@@ -68,4 +68,4 @@
   - [🧠 思维与方法论 (`books/thinking/`)](./books/thinking/)
   - [👥 管理与商业 (`books/management/`)](./books/management/)
   - [🏛 人文与社科 (`books/humanities/`)](./books/humanities/)
-- **开发与维护规范**：[`DEVELOPMENT.md`](./DEVELOPMENT.md)
+- **协作入口与架构规范**：[AGENTS.md](./AGENTS.md) · [DEVELOPMENT.md](./DEVELOPMENT.md) · [旧版归档](./archive/docs/DEVELOPMENT-v1-2026-12.md)

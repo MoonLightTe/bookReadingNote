@@ -1,4 +1,5 @@
 topic: "视频加密与防盗录攻防实战任务库 (video-security-lab)"
+project_status: "paused"
 final_goal: "构建集 HLS/CENC、频域盲水印、内存零落盘播放器、二进制混淆与内核反截流于一体的三阶红蓝对抗实战体系"
 daily_budget_min: 90
 explicit_cut_list:

@@ -95,7 +95,7 @@ flowchart TD
     Host["主力机 (macOS / Linux / Windows 宿主)"] -->|代码编辑 / 文档梳理| SharedRepo["bookReadingNote 工作区 (Git 共享)"]
     Host -->|VMware Fusion / VirtualBox / KVM| VM["Windows 10 1703 x64 专用测试隔离虚拟机"]
     VM -->|环境配置| VMSettings["1. testsigning on<br>2. 关闭 HVCI<br>3. 安装 WDK + WinDbg"]
-    Host -.->|KDNET 网络调试 (端口 50000)| VM
+    Host -.->|KDNET 网络调试 端口 50000| VM
 ```
 
 * **安全红线**：所有针对 `ObRegisterCallbacks` 篡改、BYOVD 模拟驱动、`WriteProcessMemory` 攻击测试，**必须在快照备份的隔离虚拟机中进行**，严禁在个人日常工作物理系统上测试未经签名的内核驱动。

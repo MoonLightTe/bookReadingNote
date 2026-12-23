@@ -1,4 +1,5 @@
 topic: "LearnHub 核心引擎轻量造轮子实战"
+project_status: "paused"
 final_goal: "在 scripts/learnhub_engine.py 中手写交付零重型依赖的 LearnHub 核心引擎轮子（支持：Markdown 原子结构保护分块器 + 本地向量与关键词 RRF 检索器 + Diff 确认安全写回工具），并通过自动化测试套件"
 daily_budget_min: 60
 explicit_cut_list:

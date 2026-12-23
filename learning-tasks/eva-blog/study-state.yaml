@@ -1,4 +1,5 @@
 topic: "EVA 风格个人技术博客实战 (eva-blog)"
+project_status: "paused"
 final_goal: "在 learning-tasks/eva-blog/ 下手写交付基于 Astro 7 的 EVA 战术终端风格个人技术博客，具备昼夜翻面、MAGI 深色代码与图表面板、同期率进度、Pagefind 离线检索与 GitHub Actions 自动发布能力"
 daily_budget_min: 60
 explicit_cut_list:

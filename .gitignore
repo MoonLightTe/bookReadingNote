@@ -14,7 +14,8 @@ Thumbs.db
 *.swo
 *~
 
-# 临时缓存
+# 临时缓存与本地动态索引/状态（不污染 Git）
+.cache/
 *.tmp
 *.log
 __pycache__/

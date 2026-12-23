@@ -1,4 +1,5 @@
 topic: "原型设计 Agent 从 0 到 1 工程实战 (TypeScript)"
+project_status: "paused"
 final_goal: "独立交付一个可运行的轻量原型生成 Agent MVP（TS）：输入 PRD + DESIGN.md -> 输出受限 JSON 布局骨架 -> 确定性渲染可交互预览 -> 支持 Search/Replace Diff 局部修改 + Playwright 自动布局自检闭环"
 daily_budget_min: 30
 tech_stack: "TypeScript (Node.js) + Zod + Playwright + axe-core + 原生 HTML/Tailwind"
