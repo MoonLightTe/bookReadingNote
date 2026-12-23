@@ -18,6 +18,7 @@
 | `reading/` | 临时输入缓冲区，归档后清零 (Inbox Zero) |
 | `books/<category>/<book>/` | 正式书籍库（`guide.md` + `ch0X-*.md` + `mindmap.xmind` + 本地 `references/`） |
 | `topics/` | 跨书主题阅读卡片与全局金句矩阵 (`quotes-matrix.md`) |
+| `cards/` | 主动回忆知识卡片库（基础→进阶→易混，规范见 [cards/README.md](./cards/README.md)） |
 | `learning-tasks/` | 刻意练习与历史实战任务库，总控见 [BACKLOG.md](./learning-tasks/BACKLOG.md) |
 | `archive/` | 不可逆存底库（`raw-notes/` 原始草稿、`docs/` 归档旧规范） |
 | `.agents/skills/` | 本库专属 Skill 实体目录（`.gemini/skills/` 为相对软链镜像） |
@@ -38,6 +39,9 @@ python3 scripts/mastery_state.py status [--all | --due]
 python3 scripts/mastery_state.py activate <task-name>
 python3 scripts/mastery_state.py pause <task-name>
 python3 scripts/mastery_state.py review <node-id> --file <task-name> --rating good
+
+# 知识卡片本地 FSRS-5 复习器（读取 cards/*.md，复用 .cache/fsrs-state.db）
+python3 scripts/review-cards.py [--port 8765] [--no-open]
 
 # Uncle Bob 代码质量门禁
 ./scripts/verify-harness.sh --lean | --quick | --deliver | --self-test

@@ -99,6 +99,7 @@ nodes:
 | `scripts/lint-vault.py` | 全库硬门禁：断链、Frontmatter、`study-state.yaml` Schema、WIP 与 Mermaid 检查 | 全绿 `Exit 0`，违规 `Exit 1` |
 | `scripts/search-vault.py` | 零依赖 SQLite FTS5 + BM25 本地全文检索（支持中英混合分词） | 索引落盘 `.cache/vault-index.db` |
 | `scripts/mastery_state.py` | 学习任务状态流转、WIP 限流 (`activate`/`pause`) 与 FSRS-5 间隔重复调度 | 动态态落盘 `.cache/fsrs-state.db` |
+| `scripts/review-cards.py` | 零依赖本地知识卡片复习器（解析 `cards/*.md`，直连 FSRS-5 引擎） | 本地浏览器 UI (`127.0.0.1:8765`) |
 | `scripts/lint-mermaid.py` | 全库 Mermaid 语法与 CJK 防截断专项校验 | 被 `lint-vault.py` 自动调用 |
 | `scripts/verify-harness.sh` | Uncle Bob 语言中立代码质量门禁调度器 | 支持 `--lean`/`--quick`/`--deliver`/`--self-test` |
 
