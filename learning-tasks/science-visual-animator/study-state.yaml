@@ -1,0 +1,86 @@
+topic: "科普可视化动画师实战（TS + Motion Canvas · 人体机制方向）"
+project_status: "active"
+final_goal: "独立交付 3 支（30 秒 → 1 分钟 → 2 分钟递进）人体生理机制科普可视化样片（含配音、音效与字幕，第 1 支为《咖啡因占座》），形成可公开发布或应聘科普动画师的作品集（Showreel）"
+daily_budget_min: 30
+explicit_cut_list:
+  - "Blender 3D 建模与 After Effects 全家桶（前 3 支样片单引擎打穿，避免工具焦虑）"
+  - "Manim 与 Remotion 并行双开（本期专注 Motion Canvas 的 Generator 时间轴与 waitUntil 声画对齐）"
+  - "从零手绘写实人体器官或细胞（统一采用几何节点、卡槽、动态曲线与反馈环抽象表达）"
+  - "任何医疗诊断、用药指导或非循证养生内容（仅讲教材与综述可核验的正常生理机制）"
+nodes:
+  - id: "V1"
+    title: "Motion Canvas 工程初始化与 theme.ts 生物系统暗色规范"
+    stage: "fundamentals"
+    prereqs: []
+    status: "ready"
+    difficulty: "low"
+    observable_output: "在独立代码仓通过 npm init @motion-canvas@latest 启动 localhost:9000 预览，配置免费商用中文字体（思源黑体/霞鹜文楷）与 src/theme.ts 配色常量，渲染出 1 帧无乱码的深蓝灰底标题卡片"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "V2"
+    title: "动效基本功：Layout 布局、Easing 缓动曲线与视觉焦点切换"
+    stage: "fundamentals"
+    prereqs: ["V1"]
+    status: "locked"
+    difficulty: "medium"
+    observable_output: "编写 15 秒微动画场景：3 个概念卡片带 easeOutCubic 位移淡入 → 路径线条 end(0→1) 生长连接 → 单一节点高亮放大同时其余节点 opacity 降至 0.2，导出无卡顿预览片段"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "V3"
+    title: "数据驱动可视化：createSignal 驱动人体动态仪表条与状态变色"
+    stage: "building_blocks"
+    prereqs: ["V2"]
+    status: "locked"
+    difficulty: "medium"
+    observable_output: "用 createSignal 封装可复用仪表条/曲线组件：当数值信号从 0 → 84 → 0 → 100 变化时，填充高度、百分比文字与警示色（靛紫/琥珀橙/警戒红）实时联动更新，无硬编码死帧"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "V4"
+    title: "声画同步与后期总装：音频波形 waitUntil 对齐 + SFX 与字幕闭环"
+    stage: "building_blocks"
+    prereqs: ["V2", "V3"]
+    status: "locked"
+    difficulty: "high"
+    observable_output: "录制并剪除气口的 30 秒干声（或 Edge TTS 占位），在 Motion Canvas 时间轴用 waitUntil 标记点对齐关键动画节点，导出序列帧/MP4 后在剪映或达芬奇中补齐 4 个以上轻音效（SFX）与校对字幕，输出完整成片"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "V5"
+    title: "样片 1 正式交付：《咖啡因占座》30 秒完整科普可视化成片"
+    stage: "building_blocks"
+    prereqs: ["V4"]
+    status: "locked"
+    difficulty: "high"
+    observable_output: "完成《咖啡因是怎么占座骗过大脑的？》30 秒精修成片（含极淡科技感 Grid 背景、腺苷累积、咖啡因抢占静音、撤离崩溃全流程、配音、SFX 与字幕），通过费曼门禁自检无生理学硬伤"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "V6"
+    title: "标杆逐帧临摹 + 样片 2 交付：1 分钟双曲线/反馈环人体机制成片"
+    stage: "real_application"
+    prereqs: ["V5"]
+    status: "locked"
+    difficulty: "high"
+    observable_output: "拆解 1 段 30 秒标杆科普动效镜头语言并记录复用笔记，随后从选题池选 1 题（如《熬夜过 2 点为何不困》或《憋气警报》）交付 1 分钟完整可视化成片，沉淀至少 2 个可复用组件"
+    weak_points: []
+    review_stage: 0
+    next_review: null
+
+  - id: "V7"
+    title: "独立「文字稿 → 视觉转译」样片 3（2 分钟）与 Showreel 作品集发布"
+    stage: "real_application"
+    prereqs: ["V6"]
+    status: "locked"
+    difficulty: "high"
+    observable_output: "脱离现成参考，从纯文字生理机制稿出发独立完成分镜、组件编码、配音与声效包装，交付 2 分钟完整样片，并将 3 支样片整理发布为可公开访问的作品集（B 站 / GitHub）"
+    weak_points: []
+    review_stage: 0
+    next_review: null
